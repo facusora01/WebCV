@@ -41,7 +41,7 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | *The last lamp*, a short film made with modreel (muted, plays only up close), with a page about modreel |
+| Desk | TV | *The last lamp*, a short film made with modreel (muted, 60 frames a second, plays only up close), with a page about modreel |
 | Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email and GitHub |
@@ -67,6 +67,10 @@ made up: no real document numbers, no real bank or government branding.
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
+- Going into the classic CV you look down at the floor: the room slides up, the parquet comes from
+  below and the sheets drop onto it. Going out is the same move backwards.
+- Videos never run below 30 frames a second. They go to the graphics card as a video texture, never
+  through a canvas: that alone slowed the whole room down to 40 frames a second.
 - The classic CV (`src/cv.js`) is loose sheets from the backpack's notebook on the parquet, each a
   little tilted: three holes, blank head and foot, ruled paper, blue ink, red dates. It reads top to bottom like a PDF and prints as
   one. Text sits on the rules, so its spacing goes in multiples of `--rule`.

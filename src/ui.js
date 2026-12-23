@@ -37,20 +37,50 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   }
   // the text's height changes with the sheet's width, and once the handwriting font arrives
   let cvWidth = innerWidth;
-  const relay = () => { if (!cv.hidden) layOut($('#cv-body')); };
+  let moves = [], late = false; // sheets on the move aren't dealt again until they land
+  const relay = () => { if (moves.length) late = true; else if (!cv.hidden) layOut($('#cv-body')); };
   addEventListener('resize', () => { if (innerWidth !== cvWidth) { cvWidth = innerWidth; relay(); } });
   document.fonts.addEventListener('loadingdone', relay);
+  // Going in, you look down at the floor: the room slides up, the parquet comes from below and
+  // the sheets on screen drop onto it one by one. Going out is the same move backwards, and
+  // either can turn around halfway.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let cvOpen = false;
+  function lookDown() {
+    const go = (el, from, to, duration, delay = 0) => el.animate([from, to], { duration, delay, easing: 'cubic-bezier(0.4, 0, 0.25, 1)', fill: 'backwards' });
+    const seen = [...cv.querySelectorAll('.cv-sheet')].filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    return [
+      go($('#scene'), { translate: '0 0' }, { translate: '0 -40%' }, 650),
+      go(cv, { translate: '0 100%' }, { translate: '0 0' }, 650),
+      ...seen.map((el, i) => go(el, { translate: `${i % 2 ? 40 : -40}px -70vh`, rotate: `${i % 2 ? 9 : -9}deg` }, { translate: '0 0', rotate: '0deg' }, 600, 200 + i * 110))
+    ];
+  }
+  function turnCV(open) {
+    cvOpen = open;
+    document.body.classList.toggle('cv-open', open);
+    const landed = () => {
+      if (moves.some((m) => m.playState !== 'finished')) return;
+      cv.hidden = !cvOpen;
+      for (const m of moves.splice(0)) m.cancel();
+      if (late) { late = false; relay(); }
+    };
+    if (still.matches || document.body.classList.contains('no-webgl')) return landed();
+    if (!moves.length) {
+      moves = lookDown();
+      for (const m of moves) { m.onfinish = landed; if (!open) m.finish(); }
+    }
+    for (const m of moves) { m.playbackRate = open ? 1 : -1.3; m.play(); }
+  }
   function openCV() {
-    cv.hidden = false; // shown first: the carousel measures itself
-    renderCV();
-    document.body.classList.add('cv-open');
+    if (cv.hidden) {
+      cv.hidden = false; // shown first: the carousel measures itself
+      renderCV();
+    }
+    turnCV(true);
     $('#cv-close').focus({ preventScroll: true });
   }
-  function closeCV() {
-    cv.hidden = true;
-    document.body.classList.remove('cv-open');
-  }
-  $('#btn-cv').addEventListener('click', () => (cv.hidden ? openCV() : closeCV()));
+  const closeCV = () => turnCV(false);
+  $('#btn-cv').addEventListener('click', openCV);
   $('#cv-close').addEventListener('click', closeCV);
   $('#cv-print').addEventListener('click', () => print());
 
@@ -73,7 +103,7 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
       return;
     }
     if (e.key === 'Escape') {
-      if (!cv.hidden && !document.body.classList.contains('no-webgl')) closeCV();
+      if (cvOpen && !document.body.classList.contains('no-webgl')) closeCV();
       else onTermKey(e); // the scene treats Escape as "step back"
     }
   });
@@ -207,7 +237,11 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
       for (const [k, m] of Object.entries(markers)) m.classList.toggle('hot', k === id);
       handleBtn.classList.toggle('hot', id === 'handle');
     },
-    loaded() { document.body.classList.add('loaded'); },
+    loaded() {
+      document.body.classList.add('loaded');
+      // the classic CV's fonts, ahead of time: arriving late they would deal its sheets again mid-move
+      for (const f of ["16px 'Shantell Sans'", "600 16px 'Shantell Sans'", "700 16px 'Shantell Sans'", "16px 'Mansalva'"]) document.fonts.load(f);
+    },
     noWebgl() {
       document.body.classList.add('no-webgl', 'loaded');
       openCV();
