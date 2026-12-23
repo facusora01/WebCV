@@ -75,7 +75,8 @@ made up: no real document numbers, no real bank or government branding.
   a private or upcoming project has a rubber stamp, and the arrows are drawn with the pen.
 - The main projects are a notepad with a wire binding on top (`src/notepad.js`). Its pages are real
   sheets, bent without stretching and drawn in perspective: the bottom right corner leads, the page
-  passes over the wire, covers what is written above and hangs down behind; going back is the same
+  covers what is written above and hangs down behind; its holes ride the wire, which stays in sight
+  over the margin; going back is the same
   path in reverse. Paper is matt (it only gets lighter or darker, never shines), and pages turned
   quickly fly together: a turn is never cut short.
 - `stack` lists only what matters to understand the project, not every tool in the repo.
