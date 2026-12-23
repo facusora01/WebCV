@@ -97,15 +97,129 @@ export function makeScreen(w, h, app, getLang, dpr = 2) {
 
 const openUrl = (url) => window.open(url, '_blank', 'noopener');
 
-// ---------- the TV: a console menu with the hobby projects, and a Minecraft menu ----------
+// ---------- the TV: a start screen, the hobby projects behind it, and a Minecraft menu ----------
+// Seen from the room it holds the start screen; walking up to it, the start screen slides up
+// like a phone's and leaves the menu. `open` goes from 0 (start) to 1 (menu); room.js moves it.
 export function tvApp() {
-  const app = { mode: 'console', sel: 0, focused: false };
+  const app = { mode: 'console', sel: 0, focused: false, open: 0 };
   app.setMode = (m) => { app.mode = m; app.sel = 0; };
   app.draw = (u) => {
-    if (app.mode === 'mods') return drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
-    drawConsole(u, app, ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter']);
+    if (app.open > 0) {
+      if (app.mode === 'mods') drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
+      else drawHobbies(u, app, ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter']);
+    }
+    if (app.open < 1) {
+      u.ctx.save();
+      u.ctx.translate(0, -u.h * app.open ** 2 * (3 - 2 * app.open));
+      drawStart(u);
+      u.ctx.restore();
+    }
   };
   return app;
+}
+
+// The start screen: sunset over the pampas, with a windmill, and the time in the room.
+function drawStart({ ctx, w, h, T }) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.8);
+  for (const [at, c] of [[0, '#221f3d'], [0.45, '#6d4a78'], [0.75, '#e98ea0'], [1, '#ffcf8a']]) sky.addColorStop(at, c);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(255,236,200,0.22)'; ctx.beginPath(); ctx.arc(700, 446, 148, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff0cf'; ctx.beginPath(); ctx.arc(700, 446, 104, 0, 7); ctx.fill();
+  const land = (color, y, ...hills) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, y);
+    for (let i = 0; i < hills.length; i += 4) ctx.quadraticCurveTo(...hills.slice(i, i + 4));
+    ctx.lineTo(w, h); ctx.fill();
+  };
+  land('#a45f7c', 462, 240, 420, 520, 458, 780, 492, w, 440);
+  land('#5b3a62', 500, 300, 520, 560, 492, 820, 462, w, 498);
+  // the windmill: a lattice tower, its wheel and its tail
+  const ink = '#1b1833', x = 872, y = 268;
+  ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x - 36, 530); ctx.moveTo(x, y); ctx.lineTo(x + 36, 530);
+  for (let k = 1; k < 5; k++) { // each brace crosses to the other leg
+    const a = k * 7.2, b = (k + 1) * 7.2, ya = y + a * 7.28, yb = y + b * 7.28;
+    ctx.moveTo(x - a, ya); ctx.lineTo(x + b, yb); ctx.moveTo(x + a, ya); ctx.lineTo(x - b, yb);
+  }
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 78, y - 22); ctx.lineTo(x + 78, y + 22); ctx.lineTo(x, y + 4); ctx.fill();
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, p = (r, d) => [x + Math.cos(a + d) * r, y + Math.sin(a + d) * r];
+    ctx.beginPath(); ctx.moveTo(...p(14, 0)); ctx.lineTo(...p(62, -0.17)); ctx.lineTo(...p(62, 0.13)); ctx.fill();
+  }
+  land(ink, 548, 260, 508, 540, 536, 800, 560, w, 516);
+  ctx.fillStyle = '#f3ead8';
+  ctx.font = `600 150px ${SERIF}`; ctx.fillText(baTime(), 52, 176);
+  ctx.font = `600 40px ${SANS}`; ctx.fillText(T.games, 60, 244);
+}
+
+// Each project's cover, drawn in a 100 x 100 box: dark ink on its own colour.
+const COVERS = {
+  leaguedt: ['#a69cd9', (c) => { // a match in numbers
+    [[8, 34], [30, 50], [52, 42], [74, 72]].forEach(([x, k]) => c.fillRect(x, 92 - k, 16, k));
+    c.strokeStyle = '#fff6e6'; c.beginPath(); c.moveTo(12, 42); c.lineTo(38, 24); c.lineTo(60, 32); c.lineTo(88, 6); c.stroke();
+  }],
+  automatch: ['#8fd6b8', (c) => { // the match, accepted
+    c.beginPath(); c.arc(50, 50, 42, 0, 7); c.fill();
+    c.strokeStyle = '#fff6e6'; c.lineWidth = 11; c.beginPath(); c.moveTo(30, 52); c.lineTo(45, 66); c.lineTo(71, 36); c.stroke();
+  }],
+  readingmarathon: ['#ffcf8a', (c) => { // an open book
+    c.beginPath(); c.moveTo(50, 28); c.quadraticCurveTo(28, 10, 4, 20); c.lineTo(4, 80); c.quadraticCurveTo(28, 70, 50, 88);
+    c.quadraticCurveTo(72, 70, 96, 80); c.lineTo(96, 20); c.quadraticCurveTo(72, 10, 50, 28); c.fill();
+    c.strokeStyle = '#fff6e6'; c.lineWidth = 4; c.beginPath(); c.moveTo(50, 30); c.lineTo(50, 84);
+    for (const y of [36, 50, 64]) { c.moveTo(16, y - 2); c.quadraticCurveTo(28, y - 4, 38, y + 4); c.moveTo(84, y - 2); c.quadraticCurveTo(72, y - 4, 62, y + 4); }
+    c.stroke();
+  }],
+  vhshighlighter: ['#f4b393', (c) => { // a tape, with its colour bar
+    c.beginPath(); c.roundRect(2, 20, 96, 60, 6); c.fill();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.roundRect(20, 32, 68, 30, 4); c.fill();
+    c.fillStyle = '#15132a'; for (const x of [36, 72]) { c.beginPath(); c.arc(x, 47, 9, 0, 7); c.fill(); }
+    c.fillStyle = '#e0532c'; c.fillRect(8, 28, 6, 44);
+  }]
+};
+function cover(ctx, id, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s / 100, s / 100);
+  ctx.fillStyle = '#15132a'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
+  COVERS[id][1](ctx);
+  ctx.restore();
+}
+
+// The hobby projects like a TV's own menu: the chosen one large, all of them in a row below.
+function drawHobbies(u, app, ids) {
+  const { ctx, w, h, L, T } = u, id = ids[app.sel], p = P(id), color = COVERS[id][0], x0 = 48;
+  ctx.fillStyle = '#15132a'; ctx.fillRect(0, 0, w, h);
+  // its cover fills the right side, up to the edges
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(668, -30, w - 638, 430, 30); ctx.fill();
+  cover(ctx, id, 736, 92, 220);
+  ctx.fillStyle = '#15132a'; ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(baTime(), w - 32, 44); ctx.textAlign = 'left';
+  ctx.fillStyle = '#b9b4c9'; ctx.font = `600 22px ${SANS}`; ctx.fillText(T.games, x0, 44);
+  ctx.fillStyle = '#f3ead8'; ctx.font = `600 58px ${SERIF}`; ctx.fillText(p.title, x0, 122);
+  ctx.fillStyle = color; ctx.font = `20px ${MONO}`; ctx.fillText(p.tag[L], x0, 160);
+  ctx.fillStyle = '#e4dccb'; ctx.font = `22px ${SANS}`;
+  wrap(ctx, p.summary[L], x0, 204, 580, 30, 5);
+  let x = x0;
+  if (p.links[0]) {
+    ctx.font = `600 20px ${SANS}`;
+    const bw = ctx.measureText(T.repo).width + 40;
+    ctx.fillStyle = '#f3ead8'; ctx.beginPath(); ctx.roundRect(x, 354, bw, 46, 23); ctx.fill();
+    ctx.fillStyle = '#15132a'; ctx.fillText(T.repo, x + 20, 384);
+    u.btn(x, 354, bw, 46, () => openUrl(p.links[0].url));
+    x += bw + 16;
+  }
+  chips(ctx, p.stack, x, 362, 640 - x, { fg: '#e4dccb', bg: 'rgba(243,234,216,0.12)' });
+  const cw = 220, ch = 126, y = 438;
+  ids.forEach((k, i) => {
+    const cx = x0 + i * (cw + 16), sel = i === app.sel;
+    ctx.globalAlpha = sel ? 1 : 0.8;
+    ctx.fillStyle = COVERS[k][0]; ctx.beginPath(); ctx.roundRect(cx, y, cw, ch, 14); ctx.fill();
+    cover(ctx, k, cx + cw - 84, y + 14, 66);
+    ctx.fillStyle = '#15132a'; ctx.font = `600 20px ${SANS}`; ctx.fillText(P(k).title, cx + 16, y + ch - 18);
+    ctx.globalAlpha = 1;
+    if (sel) { ctx.strokeStyle = '#f3ead8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(cx - 7, y - 7, cw + 14, ch + 14, 20); ctx.stroke(); }
+    u.btn(cx, y, cw, ch, () => { app.sel = i; });
+  });
 }
 
 // A full-screen project sheet, shared by the screens.
@@ -136,35 +250,6 @@ function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', 
   ctx.fillStyle = ink; ctx.font = `20px ${SANS}`;
   for (const f of p.features[L].slice(0, 3)) { if (y > h - 40) break; ctx.fillStyle = accent; ctx.fillText('›', x0, y); ctx.fillStyle = ink; y = wrap(ctx, f, x0 + 22, y, w - x0 * 2 - 22, 27, 2) + 4; }
   if (p.private || p.soon) { ctx.fillStyle = accent; ctx.font = `20px ${MONO}`; ctx.fillText(p.soon ? `⏳ ${T.soon}` : `🔒 ${T.private}`, x0, Math.min(y + 10, h - 30)); }
-}
-
-function drawConsole(u, app, ids) {
-  const { ctx, w, h, L, T } = u;
-  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(1, '#251247');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#c9d6ff'; ctx.font = `20px ${SANS}`; ctx.fillText(T.games, 40, 44);
-  ctx.textAlign = 'right'; ctx.fillText(baTime(), w - 40, 44); ctx.textAlign = 'left';
-  const colors = ['#2c6be0', '#e0532c', '#7a3ee0', '#2ca86b', '#c2366f'];
-  ids.forEach((id, i) => {
-    const sel = i === app.sel, s = sel ? 132 : 104, x = 40 + i * 150, y = sel ? 66 : 80;
-    ctx.fillStyle = colors[i]; ctx.beginPath(); ctx.roundRect(x, y, s, s, 14); ctx.fill();
-    if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, s + 8, s + 8, 16); ctx.stroke(); }
-    ctx.fillStyle = '#fff'; ctx.font = `bold ${sel ? 40 : 32}px ${SANS}`;
-    ctx.fillText(P(id).title.slice(0, 2).toUpperCase(), x + 18, y + s - 22);
-    u.btn(x, y, s, s, () => { app.sel = i; });
-  });
-  const p = P(ids[app.sel]);
-  let y = 260;
-  ctx.fillStyle = '#fff'; ctx.font = `600 46px ${SANS}`; ctx.fillText(p.title, 40, y); y += 34;
-  ctx.fillStyle = '#9fb3ff'; ctx.font = `18px ${MONO}`; ctx.fillText(p.tag[L].toUpperCase(), 40, y); y += 38;
-  ctx.fillStyle = '#d8def5'; ctx.font = `22px ${SANS}`;
-  y = wrap(ctx, p.summary[L], 40, y, w - 80, 30, 4) + 4;
-  chips(ctx, p.stack, 40, y, w - 300, { fg: '#fff', bg: 'rgba(255,255,255,0.14)' });
-  if (p.links[0]) {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(w - 230, h - 76, 190, 48, 24); ctx.fill();
-    ctx.fillStyle = '#0b1a3a'; ctx.font = `bold 20px ${SANS}`; ctx.fillText(`▶ ${T.repo}`, w - 205, h - 45);
-    u.btn(w - 230, h - 76, 190, 48, () => openUrl(p.links[0].url));
-  }
 }
 
 function drawMods(u, app, ids) {
