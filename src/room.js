@@ -725,22 +725,32 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
 // the cow, so the patches wrap around its edges; all the faces share one texture.
 // Dark brown with light grey patches, a white muzzle, pink ears and black hooves, like the game's.
 // The colours are bluer than they look: the room's warm light turns them back.
-const COW_FACE = ['bbbggbbb', 'bbgggbbb', 'bbgggbbb', 'bbbggbbb', 'kwbgbbwk', 'bbbbbbbb', 'bbwwwwbb', 'bwknnkwb'];
-const COW_INK = { b: [45, 38, 35], g: [138, 146, 160], w: [214, 222, 236], k: [10, 9, 10], n: [88, 88, 88], h: [18, 17, 18], c: [74, 74, 74], p: [222, 148, 150] };
-const COW_PATCHES = [[-7, 21, 5, 4.4], [1, 23, -4, 4], [0, 15, 7, 3.6], [-8, 17, -5, 4], [5, 14, -7, 3.6], [6, 21, 6, 2.6], [-3, 21, -7, 2.4], [-6, 3, 7, 2.4], [7, 8, 6, 2.2], [4, 9, -7, 2.2]]; // x, y, z, radius
+const COW_FACE = ['bbggggbb', 'bbbggdbb', 'ddbggbdd', 'kwbdgbwk', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb'];
+const COW_SNOUT = ['wwwwww', 'wknnkw', 'dnccnd'];
+const COW_INK = { b: [49, 43, 40], g: [154, 162, 177], d: [112, 117, 128], w: [222, 229, 240], k: [10, 9, 10], n: [98, 100, 106], c: [62, 62, 66], h: [22, 20, 21], p: [206, 134, 138], q: [146, 98, 100] };
+const COW_PATCHES = [ // x, y, z and the radius along each
+  [4, 22, 1, 3.6, 2, 4.6], [0, 22, -1.5, 3.4, 2, 3.4], [-7.5, 22, 1, 2.6, 2.6, 5.5], // along the back
+  [3.5, 20, 6, 2.6, 3.2, 2], [0.5, 16.5, 6, 3, 3.4, 2], [-2.5, 14, 6, 2.6, 2, 2], [-8, 19, 6, 2.4, 3.6, 2], // one side
+  [5, 19, -6, 3, 3.4, 2], [2, 15.5, -6, 2.8, 2.6, 2], [-5, 18, -6, 2.8, 3.4, 2], // the other
+  [9, 14, 3, 1.5, 3, 2.6], [8, 8, 4.5, 1.4, 3, 1.6], [-6.5, 5, 6, 1.6, 2.4, 1.6], [7, 4.5, -6, 1.6, 2.6, 1.6], [8, 9, -3.5, 1.4, 2.6, 1.2] // chest and legs
+];
 function buildCow(g) {
-  const PX = 0.0054, ATLAS = 128;
+  const PX = 0.0062, ATLAS = 128;
   const at = { x: 0, y: 0, row: 0 }, jobs = [];
   const noise = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5; return n - Math.floor(n); };
-  const patched = (x, y, z) => (COW_PATCHES.some(([a, b, c, r]) => Math.hypot(x - a, y - b, z - c) < r + noise(Math.floor(x / 2), Math.floor(y / 2), Math.floor(z / 2)) * 1.6 - 0.8) ? 'g' : 'b'); // ragged edges
+  const patched = (x, y, z) => { // light in the middle, darker and a little ragged at the edge
+    const d = Math.min(...COW_PATCHES.map(([a, b, c, rx, ry, rz]) => Math.hypot((x - a) / rx, (y - b) / ry, (z - c) / rz))) + noise(x, y, z) * 0.22 - 0.11;
+    return d < 0.8 ? 'g' : d < 1 ? 'd' : 'b';
+  };
   const parts = [
     [[18, 10, 12], [0, 17, 0], patched],
     [[6, 8, 8], [11, 20, 0], (x, y, z) => {
       if (x > 13.9) return COW_FACE[Math.floor(24 - y)][Math.floor(z + 4)];
-      if (Math.abs(z) > 3.9 && x > 9 && x < 12 && y > 21 && y < 23) return 'p'; // ears
-      return y > 23.9 && Math.abs(z) < 1.1 && x > 10 ? 'g' : 'b';
+      if (Math.abs(z) > 3.9 && x > 9 && x < 12 && y > 19 && y < 22 && x + y < 32.6) return x + y > 31 ? 'q' : 'p'; // ears
+      return y > 23.9 && Math.abs(z) < 2.1 && x > 9 ? (Math.abs(z) > 1 && x < 12 ? 'd' : 'g') : 'b';
     }],
-    ...[-5, 5].map((z) => [[1, 3, 1], [11, 24.5, z * 0.9], () => 'c']),
+    [[1, 3, 6], [14.5, 17.5, 0], (x, y, z) => (x > 14.9 ? COW_SNOUT[Math.floor(19 - y)][Math.floor(z + 3)] : 'd')],
+    ...[-4.5, 4.5].map((z) => [[1, 3, 1], [11.5, 23.5, z], (x, y) => (y > 24 ? 'n' : 'c')]),
     ...[[-7, -4], [-7, 4], [6, -4], [6, 4]].map(([x, z]) => [[4, 12, 4], [x, 6, z], (a, y, b) => (y < 1 ? 'h' : patched(a, y, b))]),
     [[6, 1, 4], [-4, 11.5, 0], () => 'p']
   ];
@@ -758,11 +768,11 @@ function buildCow(g) {
     jobs.at(-1).geo = geo;
   }
   const coat = canvasTex(ATLAS, ATLAS, (ctx) => {
-    ctx.fillStyle = '#2d2623'; ctx.fillRect(0, 0, ATLAS, ATLAS);
+    ctx.fillStyle = '#312b28'; ctx.fillRect(0, 0, ATLAS, ATLAS);
     const q = new THREE.Vector3();
     for (const { a, right, down, w, h, ink, x, y } of jobs) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
       q.copy(a).addScaledVector(right, (i + 0.5) / w).addScaledVector(down, (j + 0.5) / h);
-      const shade = 0.84 + 0.1 * noise(x + i, y + j, 0) + 0.18 * noise(Math.floor(q.x / 3), Math.floor(q.y / 2), Math.floor(q.z / 3)); // in blotches, and pixel by pixel
+      const shade = 0.86 + 0.1 * noise(x + i, y + j, 0) + 0.14 * noise(Math.floor(q.x / 3), Math.floor(q.y / 2), Math.floor(q.z / 3)); // in blotches, and pixel by pixel
       ctx.fillStyle = `rgb(${COW_INK[ink(q.x, q.y, q.z)].map((v) => Math.min(255, Math.round(v * shade)))})`;
       ctx.fillRect(x + i, y + j, 1, 1);
     }
@@ -771,9 +781,9 @@ function buildCow(g) {
   const mat = paperMat(coat.tex);
   for (const { geo } of jobs) if (geo) put(g, geo, mat, [0, 0, 0]);
   // a yellow tag on each ear, so one shows from either side; the inspect view flies from the near one
-  const [tag] = [1, -1].map((side) => box(g, [0.013, 0.016, 0.003], [10.5 * PX, 19.4 * PX, side * 4.4 * PX], '#f2c230'));
+  const [tag] = [1, -1].map((side) => box(g, [2 * PX, 2.6 * PX, 0.5 * PX], [10 * PX, 18.8 * PX, side * 4.3 * PX], '#f2c230'));
   tag.userData.keep = true;
-  return { kind: 'inspect', group: g, anchor: [0, 0.17, 0], from: tag, sound: 'moo' };
+  return { kind: 'inspect', group: g, anchor: [0, 0.19, 0], from: tag, sound: 'moo' };
 }
 
 function mergeStatic(root, inside = false) {
