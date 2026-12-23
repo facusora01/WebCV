@@ -478,7 +478,11 @@ export function pageCanvas(w, h, draw, getLang) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const page = { tex, redraw() { const L = getLang(); ctx.setTransform(PAGE_DPR, 0, 0, PAGE_DPR, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h, L, screenText[L]); tex.needsUpdate = true; } };
+  const hits = [];
+  // btn: a link on the page, for the inspect view; anywhere else a click turns the page over
+  const btn = (x, y, bw, bh, fn) => hits.push({ x, y, bw, bh, fn });
+  const click = (u, v) => { const b = hits.find((b) => u * w >= b.x && u * w <= b.x + b.bw && (1 - v) * h >= b.y && (1 - v) * h <= b.y + b.bh); b?.fn(); return !!b; };
+  const page = { tex, click, redraw() { const L = getLang(); hits.length = 0; ctx.setTransform(PAGE_DPR, 0, 0, PAGE_DPR, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h, L, screenText[L], btn); tex.needsUpdate = true; } };
   page.redraw();
   return page;
 }
@@ -536,27 +540,44 @@ export function stickerBack(ctx, w, h, L, T) {
   chips(ctx, p.stack, 24, y, w - 48, { fg: '#2b3fb8', bg: 'rgba(43,63,184,0.1)', font: `15px ${MONO}`, h: 26 });
 }
 
+const BULL = 'M312,262C332,300 400,334 482,340C552,296 718,296 790,340C872,334 940,300 958,246C962,300 950,360 900,388L860,394C856,430 856,470 856,506Q856,522 840,522L738,522L738,612Q738,626 726,634L636,690L546,634Q534,626 534,612L534,522L428,522Q412,522 412,506C412,470 412,430 408,394L368,388C318,360 306,300 312,262Z'; // Agropampa's logo
+// moulded plastic, like a real one: a neck with the pin, sloping shoulders and a raised rim
 const tagShape = (ctx, w, h) => {
-  ctx.fillStyle = '#f2c230';
-  ctx.beginPath(); ctx.roundRect(0, 30, w, h - 30, 40); ctx.fill();
-  ctx.beginPath(); ctx.arc(w / 2, 40, 34, 0, 7); ctx.fill();
-  ctx.fillStyle = '#c9a020'; ctx.beginPath(); ctx.arc(w / 2, 40, 14, 0, 7); ctx.fill();
+  const outline = (m) => {
+    ctx.beginPath(); ctx.moveTo(w / 2 - 62 + m, m + 26); ctx.arcTo(w / 2 - 62 + m, m, w / 2, m, 26); ctx.arcTo(w / 2 + 62 - m, m, w / 2 + 62 - m, 60, 26);
+    ctx.bezierCurveTo(w / 2 + 62 - m, 112 + m, w - m, 88 + m, w - m, 150); ctx.lineTo(w - m, h - 34); ctx.arcTo(w - m, h - m, w / 2, h - m, 34);
+    ctx.arcTo(m, h - m, m, h - 80, 34); ctx.lineTo(m, 150); ctx.bezierCurveTo(m, 88 + m, w / 2 - 62 + m, 112 + m, w / 2 - 62 + m, 60); ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ffd53d'); g.addColorStop(0.55, '#f7c21c'); g.addColorStop(1, '#e5a90f');
+  outline(1); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 3; outline(13); ctx.strokeStyle = 'rgba(120,80,0,0.35)'; ctx.stroke();
+  outline(16); ctx.strokeStyle = 'rgba(255,240,170,0.7)'; ctx.stroke();
+  for (const [r, c] of [[27, 'rgba(120,80,0,0.35)'], [25, '#ffdb55'], [13, '#8d6a10'], [10, '#d9dce0'], [4, '#7d828a']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(w / 2, 52, r, 0, 7); ctx.fill(); }
 };
-export function earTag(ctx, w, h, L, T) {
+const tagLink = (ctx, w, h, T, btn) => {
+  const url = P('agropampa').links[0].url, bw = 250, x = (w - bw) / 2, y = h - 88;
+  ctx.fillStyle = '#1a1614'; ctx.beginPath(); ctx.roundRect(x, y, bw, 54, 27); ctx.fill();
+  ctx.fillStyle = '#ffd53d'; ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillText(T.visit, w / 2, y + 35); ctx.textAlign = 'left';
+  btn(x - 10, y - 10, bw + 20, 74, () => openUrl(url));
+};
+export function earTag(ctx, w, h, L, T, btn) {
   tagShape(ctx, w, h);
-  ctx.fillStyle = '#1a1a1a'; ctx.textAlign = 'center';
-  ctx.font = `bold 44px ${MONO}`; ctx.fillText('AR 0042', w / 2, 140);
-  ctx.font = `600 34px ${SANS}`; ctx.fillText('Agropampa', w / 2, 200);
+  ctx.save(); ctx.translate(w / 2 - 635 * 0.2, 88); ctx.scale(0.2, 0.2);
+  ctx.fillStyle = '#1a1614'; ctx.fill(new Path2D(BULL)); ctx.restore();
+  ctx.fillStyle = '#1a1614'; ctx.textAlign = 'center';
+  ctx.font = `600 40px ${SERIF}`; ctx.fillText('Agropampa', w / 2, 278);
+  ctx.font = `800 108px ${SANS}`; ctx.fillText('0042', w / 2, 382);
   ctx.textAlign = 'left';
+  tagLink(ctx, w, h, T, btn);
 }
-export function earTagBack(ctx, w, h, L, T) {
+export function earTagBack(ctx, w, h, L, T, btn) {
   const p = P('agropampa');
   tagShape(ctx, w, h);
-  ctx.fillStyle = '#1a1a1a'; ctx.font = `bold 24px ${SANS}`; ctx.fillText('Agropampa', 34, 112);
-  ctx.font = `18px ${SANS}`;
-  let y = wrap(ctx, p.summary[L], 34, 146, w - 68, 25, 7) + 6;
-  ctx.font = `16px ${MONO}`; y = wrap(ctx, p.stack.join(' · '), 34, y, w - 68, 22, 2);
-  ctx.font = `bold 16px ${MONO}`; ctx.fillText(p.links[0].url.replace('https://', ''), 34, y + 12);
+  ctx.fillStyle = '#1a1614'; ctx.font = `600 36px ${SERIF}`; ctx.fillText(p.title, 38, 168);
+  ctx.font = `500 21px ${SANS}`;
+  const y = wrap(ctx, p.summary[L], 38, 204, w - 76, 27, 6) + 8;
+  ctx.font = `16px ${MONO}`; wrap(ctx, p.stack.join(' · '), 38, y, w - 76, 22, 2);
+  tagLink(ctx, w, h, T, btn);
 }
 
 // the round gold tag on a dog's collar: name and job on the front, a note on the back

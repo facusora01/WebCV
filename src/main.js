@@ -664,7 +664,10 @@ function start() {
     } else if (mode === 'look') {
       if (stack.at(-1).talk && hit(e, [byId.motibot.group])) activate('motibot'); else back();
     } else if (mode === 'inspect') {
-      if (hit(e, [inspectMesh])) flipInspect(); else back();
+      const h = hit(e, [inspectMesh]);
+      if (!h) back();
+      else if (insp.pages[insp.page].click(h.uv.x, h.uv.y)) audio.click();
+      else flipInspect();
     } else if (mode === 'wallet') {
       const h = hit(e, room.wallet.cards);
       if (!h) return back();

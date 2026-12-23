@@ -47,7 +47,7 @@ clickable. Clicking outside, or Esc, always steps back one level.
 | Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
 | Printer table | Printer touch screen | Print queue: Showcase 3D |
-| Printer table | Block cow, in Minecraft's style (its coat is our own, painted in `room.js`) | Moos, and shows its ear tag: Agropampa |
+| Printer table | Block cow, in Minecraft's style (its coat is our own, painted in `room.js`) | Moos, and shows its ear tag: Agropampa, with a link to the site |
 | Room | Backpack | The notebook inside: education and experience, page by page |
 | Room | Old laptop on the shelf | The server: `pm2 list`, MotiBot, vikunja-extra, AILive and SmartHome |
 | Room | Appointa name tag | Flips over to show Appointa |
