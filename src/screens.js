@@ -363,7 +363,7 @@ export function phoneApp(avatar) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
     ctx.font = `600 34px ${SERIF}`; ctx.fillText('Facundo Sorasio', w / 2, 270);
     ctx.font = `18px ${SANS}`; wrap(ctx, T.contactLead, w / 2, 304, w - 60, 24, 3);
-    const colors = { Email: '#ffffff', WhatsApp: '#25d366', GitHub: '#111111' };
+    const colors = { Email: '#ffffff', GitHub: '#111111' };
     contact.forEach((c, i) => {
       const y = 400 + i * 100;
       ctx.fillStyle = colors[c.label]; ctx.beginPath(); ctx.roundRect(40, y, w - 80, 76, 38); ctx.fill();
