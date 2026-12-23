@@ -77,10 +77,10 @@ body.loaded .topbar { opacity: 1; transform: none; }
 
 .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
 .eq i { width: 3px; height: 4px; background: currentColor; border-radius: 1px; }
-#btn-sound[aria-pressed='true'] { color: var(--mint); }
-#btn-sound[aria-pressed='true'] .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
-#btn-sound .eq i:nth-child(2) { animation-delay: -0.3s; }
-#btn-sound .eq i:nth-child(3) { animation-delay: -0.6s; }
+.btn-sound[aria-pressed='true'] { color: var(--mint); }
+.btn-sound[aria-pressed='true'] .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+.btn-sound .eq i:nth-child(2) { animation-delay: -0.3s; }
+.btn-sound .eq i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes eq { to { height: 12px; } }
 
 /* ---------- markers ----------
@@ -172,7 +172,8 @@ body.hint-off .hint { opacity: 0; transition-delay: 0s; }
   display: flex; gap: 8px; background: rgba(28, 15, 14, 0.94);
 }
 .cv-bar #cv-print { margin-left: auto; }
-.cv-bar .pill:not(.pill-solid) { background: var(--dusk); color: var(--cream); }
+.cv-bar .pill:not(.pill-solid) { background: var(--dusk); }
+.cv-bar .pill:not(.pill-solid, [aria-pressed='true']) { color: var(--cream); }
 body.no-webgl #cv-close { display: none; }
 .cv-inner { max-width: 860px; margin: 0 auto; }
 .cv-sheet {
@@ -282,17 +283,17 @@ body.no-webgl #cv-close { display: none; }
 .cv-work button.drawing path + path, .cv-work button:hover:not(:disabled) path + path, .cv-links a:hover path + path { animation-delay: 0.3s; }
 @keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .cv .cv-count { position: absolute; right: 24px; top: calc(var(--rule) * -1.5); font: 18px/var(--rule) var(--hand); color: var(--ink-2); }
-.cv .cv-cards { --ring: 28px; position: relative; z-index: 1; display: grid; padding: 14px 6px 18px; touch-action: pan-y; }
+.cv .cv-cards { --ring: 28px; position: relative; z-index: 1; display: grid; padding: 20px 6px 18px; touch-action: pan-y; }
 .cv-cards > *, .cv-cards::before, .cv-cards::after { grid-area: 1 / 1; }
 .cv-cards::after { /* the pages below, and the pad's cardboard back */
   content: ''; order: -1; border-radius: 2px 2px 5px 5px; background: #fffefa;
   box-shadow: 0 2px 0 -0.5px #fffefa, 0 3px 0 -0.5px #cfcabb, 0 5px 0 -1px #fffefa, 0 6px 0 -1px #cfcabb, 0 9px 0 -1px #8a6a45, 0 12px 20px rgba(38, 50, 77, 0.35);
 }
 .cv-cards::before { /* the wire, always over the paper */
-  content: ''; z-index: 40; height: 34px; margin-top: -11px; pointer-events: none;
+  content: ''; z-index: 40; height: 34px; margin-top: -18px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 34' fill='none' stroke-linecap='round'%3E%3Cpath d='M11 27C7 17 7 3 12 3s5 9 3 24' stroke='%2326282f' stroke-width='3.4'/%3E%3Cpath d='M10.4 22C8 14 8.500 4 12 3.600' stroke='%23aab0bd' stroke-width='1.200'/%3E%3C/svg%3E") 0 0 / var(--ring) 34px round no-repeat;
 }
-.cv-card { --holes: radial-gradient(circle at 46% 16px, #4a4a50 0 4px, transparent 4.6px) 0 0 / var(--ring) 32px round no-repeat; border-radius: 2px 2px 5px 5px; }
+.cv-card { --holes: radial-gradient(circle at 46% 9px, #4a4a50 0 4px, transparent 4.6px) 0 0 / var(--ring) 32px round no-repeat; border-radius: 2px 2px 5px 5px; }
 .cv-card { position: relative; display: flex; flex-direction: column; padding: 38px 26px 12px; visibility: hidden; background: var(--holes), #fffefa; will-change: clip-path; }
 .cv-card.on { visibility: visible; }
 .cv-air { position: relative; z-index: 30; pointer-events: none; } /* the pages being turned: inside the wire... */
@@ -310,7 +311,11 @@ body.cv-open .topbar, body.cv-open #markers, body.cv-open .hint { visibility: hi
 
 @media (max-width: 700px) {
   .cv { --edge: 44px; --margin: 34px; --side: 16px; --head: 84px; --hole: 17px; padding: 0 8px 40px; }
-  .cv-bar { margin: 0 -8px 16px; padding: 8px; }
+  .cv-bar { margin: 0 -8px 16px; padding: 8px; gap: 6px; }
+  .cv-bar .pill { font-size: 12px; white-space: nowrap; }
+  .cv-bar .pill:not(.lang-switch) { padding: 8px 9px; }
+  .cv-bar .btn-sound { gap: 0; }
+  .cv-bar .btn-sound [data-t] { font-size: 0; } /* only the bars; the name stays for screen readers */
   .cv-sheet { margin: 0 0 24px !important; --punch: #3a1d10 0 7px, rgba(38, 50, 77, 0.25) 7.5px 8.5px, transparent 9px; scale: 0.985; }
   .cv-sheet:nth-child(n) { --tilt: -0.4deg; }
   .cv-sheet:nth-child(2n) { --tilt: 0.4deg; }

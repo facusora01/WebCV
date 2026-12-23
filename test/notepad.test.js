@@ -14,7 +14,8 @@ for (const [w, h] of [[610, 460], [270, 660]]) {
         assert.equal(p.from, 0, 'it only turns around the wire once lifted all the way up');
         const hole = l.find((s) => !s.margin), edge = l[0];
         assert.ok(Math.abs(Math.hypot(hole.y + RING, hole.z) - RING) < 1e-6, `the holes are on the wire at ${t}`);
-        assert.ok(Math.abs(Math.hypot(edge.y - hole.y, edge.z - hole.z) - HOLE) < 1e-6, 'the margin goes with them');
+        // the margin points at the ring's centre and stops short of it, as every other page's does
+        assert.ok(Math.abs(Math.hypot(edge.y + RING, edge.z) - (RING - HOLE)) < 1e-6 && HOLE < RING, 'top edges never cross');
       }
       for (const s of l) assert.ok(Math.abs(Math.hypot(s.y1 - s.y, s.z1 - s.z) - s.step) < 1e-6, 'no stretching');
       const tip = l.length ? [l.at(-1).y1, l.at(-1).z1] : [p.end, 0];
