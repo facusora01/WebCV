@@ -7,7 +7,7 @@ import { cvHtml, colours, tagsOf, paginate, esc } from '../src/cv.js';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('projects not ready to be shown appear nowhere on the site', () => {
-  const site = ['src/content.js', 'src/screens.js', 'src/room.js', 'src/main.js', 'src/terminal.js', 'src/cv.js', 'index.html'].map(read).join('\n');
+  const site = ['src/content.js', 'src/auto.js', 'src/screens.js', 'src/room.js', 'src/main.js', 'src/terminal.js', 'src/cv.js', 'index.html'].map(read).join('\n');
   assert.doesNotMatch(site, /agroscanner|farmac[eé]utic|martina-respaldos/i);
 });
 

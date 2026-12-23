@@ -1,4 +1,5 @@
 // All site copy, bilingual. The room (3D) and the classic CV both render from here.
+import auto from './auto.js';
 
 export const ui = {
   en: {
@@ -112,7 +113,7 @@ const L = (en, es) => ({ en, es });
 
 // In the CV's order. `featured`: a card in the classic CV's carousel. `free`: made for fun,
 // listed apart under "Free time". `soon`: not open to the public yet.
-export const projects = [
+export const curated = [
   {
     id: 'modreel',
     featured: true,
@@ -487,8 +488,37 @@ export const projects = [
       ['Múltiples tipos de apuesta con pagos reales', 'Rondas automáticas programadas', 'Panel de administración web']
     ),
     links: []
+  },
+  {
+    id: 'smartrail',
+    dir: 'smartrail',
+    title: 'SmartRail',
+    tag: L('Networks · Simulation', 'Redes · Simulación'),
+    stack: ['JavaScript', 'GitHub Actions'],
+    summary: L(
+      'Interactive simulation of the regional network of a railway, from Retiro to Rosario: live trains, the barriers of 193 level crossings, and traffic that moves to the backup link when something fails. University project for Computer Networks.',
+      'Simulación interactiva de la red regional de un ferrocarril, de Retiro a Rosario: trenes en vivo, las barreras de 193 pasos a nivel y tráfico que pasa al enlace de respaldo cuando algo falla. Trabajo práctico de Redes.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'live', url: 'https://facusora01.github.io/SmartRail/' }, { kind: 'repo', url: 'https://github.com/facusora01/SmartRail' }]
+  },
+  {
+    id: 'nomadair',
+    dir: 'nomadair',
+    title: 'NomadAir',
+    tag: L('Full-stack · Real-time', 'Full-stack · Tiempo real'),
+    stack: ['Elixir', 'WebSocket', 'React', 'Docker'],
+    summary: L(
+      'Flight seat booking in real time: two people can never take the same seat, and everyone looking at a flight sees each change at once. Final project for a university programming course.',
+      'Reserva de asientos de vuelos en tiempo real: dos personas nunca pueden quedarse con el mismo asiento, y todos los que miran un vuelo ven cada cambio al instante. Trabajo final de Taller de Programación.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/TALLER-TP-FINAL' }]
   }
 ];
+
+// New public repos join on their own, last (see tools/repos.js).
+export const projects = [...curated, ...auto];
 
 export const experience = [
   {

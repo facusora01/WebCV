@@ -66,6 +66,12 @@ made up: no real document numbers, no real bank or government branding.
 
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
+- New public GitHub repos join on their own, once a day and on every deploy: `tools/repos.js` writes
+  them to `src/auto.js`, and they show under "More projects" and in the terminal, never in the
+  carousel or as objects. The repo's description is the text, as `English | Español`; without one it
+  does not appear. Topic `free-time` puts it under "Free time", `no-cv` hides it. If it goes private
+  it leaves. Private projects, and anything that deserves a better text, go by hand in `content.js`,
+  which wins over the automatic entry. Never commit a filled `src/auto.js`.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
 - Going into the classic CV you look down at the floor: the room slides up, the parquet comes from
   below and the sheets drop onto it. Going out, the floor sinks in one piece

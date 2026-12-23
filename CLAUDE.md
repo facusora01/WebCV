@@ -24,5 +24,8 @@ pass, take it from `staging` to `main` without asking again. That covers only th
 room, texts, which projects are shown) needs Facundo's own check first. The exception covers it
 only if he says so explicitly for the design.
 
+**New public repos go out alone.** Facundo approved that the daily run of `deploy.yml` publishes them
+without his check, with the text of their GitHub description (see `tools/repos.js`).
+
 Before merging `staging` to `main`, look at `git log origin/main..origin/staging`: everything
 listed goes out. If it holds something not approved yet, say so and wait.
