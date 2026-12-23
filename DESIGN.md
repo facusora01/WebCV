@@ -25,9 +25,10 @@ The 3D colours live in `C` at the top of `src/room.js`; the CSS tokens in
 ## Type
 
 - Fraunces (serif): name, headings. Soft and warm, sets the lofi tone.
-- Inter: body text.
+- Inter: body text in the room and its panels.
 - JetBrains Mono: tags, labels, the terminal on the monitor.
-- Mansalva (pen handwriting): the classic CV's headings, dates, contact and tags.
+- Mansalva (pen handwriting): the classic CV's name, headings, dates, contact and tags.
+- Shantell Sans (neat handwriting): the classic CV's subtitles and text.
 - Caveat (handwriting): the notebook and the notes inside the 3D room.
 
 ## Room map
@@ -72,6 +73,9 @@ made up: no real document numbers, no real bank or government branding.
 - Everything on the sheets is something you would find on paper, never a web widget: tags are sticky
   flags and the stack is label maker strips (each tag and each technology keeps its own colour), links are boxed with the pen,
   a private or upcoming project has a rubber stamp, and the arrows are drawn with the pen.
+- The main projects are a notepad with a wire binding on top. A page is picked up by its bottom right
+  corner, folds up over the binding, covers what is written above and drops behind; going back is the
+  same turn in reverse (`fold()` in `src/cv.js`). Nothing may clip it.
 - `stack` lists only what matters to understand the project, not every tool in the repo.
 - In `projects`, `featured` puts a project in the CV's carousel and `free` under "Free time": mods
   and games never mix with the professional work.
