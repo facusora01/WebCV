@@ -562,7 +562,6 @@ export const education = {
 export const contact = [
   { label: 'Email', value: 'facusorasio@hotmail.com', url: 'mailto:facusorasio@hotmail.com' },
   { label: 'GitHub', value: 'github.com/facusora01', url: 'https://github.com/facusora01' },
-  { label: 'WhatsApp', value: '+54 2477 62-4468', url: 'https://wa.me/542477624468' }
 ];
 
 // Clickable things in the room. Objects with a `zone` are only clickable once you

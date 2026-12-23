@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { projects, ui, screenText } from '../src/content.js';
+import { projects, contact, ui, screenText } from '../src/content.js';
 import { cvHtml, esc } from '../src/cv.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -44,4 +44,9 @@ test('the classic CV shows every project once, hobbies only under free time', ()
       assert.equal(html.indexOf(title) > free, !!p.free, p.id);
     }
   }
+});
+
+test('no phone number anywhere in the contact details', () => {
+  assert.deepEqual(contact.map((c) => c.label).sort(), ['Email', 'GitHub']);
+  assert.doesNotMatch(JSON.stringify(contact), /wa\.me|tel:|\+\d/);
 });
