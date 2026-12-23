@@ -20,6 +20,13 @@ test('every project is complete in both languages, with unique id and folder', (
   }
 });
 
+test('the film on the TV runs at 30 frames a second or more', () => {
+  // an mp4's video track: its clock (mdhd) and how long each frame lasts (stts)
+  const mp4 = readFileSync(new URL('../public/videos/last-lamp.mp4', import.meta.url));
+  const clock = mp4.readUInt32BE(mp4.indexOf('mdhd') + 16), frame = mp4.readUInt32BE(mp4.indexOf('stts') + 16);
+  assert.ok(clock / frame >= 30, `${clock / frame} fps`);
+});
+
 test('both languages have the same interface strings', () => {
   for (const t of [ui, screenText]) assert.deepEqual(Object.keys(t.en).sort(), Object.keys(t.es).sort());
   assert.deepEqual(Object.keys(ui.en.sections), Object.keys(ui.es.sections));
