@@ -150,8 +150,25 @@ body.focused .hint, body[data-mode='entering'] .hint { opacity: 0; transition-de
 body[data-mode='room'] .hint { transition-delay: 0s; }
 body.hint-off .hint { opacity: 0; transition-delay: 0s; }
 
+/* the note under the classic CV's button: a sticky note, like the cheat sheet on the monitor */
+.cv-tip {
+  position: absolute; top: calc(100% + 22px); right: 24px; width: 168px; padding: 12px 14px 14px;
+  border: 0; background: linear-gradient(#ffe27a, #f8d25c); color: #26324d; text-align: left;
+  font: 700 22px/1.05 'Caveat', 'Segoe Print', cursive; box-shadow: 0 8px 18px rgba(20, 12, 8, 0.28);
+  rotate: 2deg; opacity: 0; visibility: hidden; translate: 0 -8px;
+  transition: opacity 0.4s, translate 0.4s var(--ease), visibility 0s 0.4s;
+}
+.cv-tip.on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.5s 1.8s, translate 0.6s var(--ease) 1.8s, visibility 0s 1.8s; }
+.cv-tip svg { position: absolute; right: 26px; bottom: calc(100% - 16px); width: 34px; fill: none; stroke: #b83224; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cv-tip path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cv-tip.on path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.45s ease-out 2.3s; }
+.cv-tip.on path + path { transition-delay: 2.7s; transition-duration: 0.25s; }
+.cv-tip:hover { translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .cv-tip, .cv-tip.on, .cv-tip.on path { transition: none; } }
+
 @media (max-width: 820px) {
   .topbar { padding: 14px 16px; }
+  .cv-tip { right: 16px; }
   .brand-name { display: none; }
   .pill { padding: 8px 12px; }
 }
