@@ -110,14 +110,15 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   });
 
   // ---------- sound ----------
-  function syncSound() { $('#btn-sound').setAttribute('aria-pressed', String(audio.on())); }
-  $('#btn-sound').addEventListener('click', () => { audio.toggle(); syncSound(); });
+  const soundButtons = document.querySelectorAll('.btn-sound'); // in the room and in the classic CV
+  function syncSound() { for (const b of soundButtons) b.setAttribute('aria-pressed', String(audio.on())); }
+  for (const b of soundButtons) b.addEventListener('click', () => { audio.toggle(); syncSound(); });
   // the music starts on its own with the visitor's first click or key (browsers don't
   // let a page play sound before that); a first click on the sound button decides itself
   const autoplay = (e) => {
     removeEventListener('pointerdown', autoplay, true);
     removeEventListener('keydown', autoplay, true);
-    if (!audio.on() && !e.target.closest?.('#btn-sound')) { audio.set(true); syncSound(); }
+    if (!audio.on() && !e.target.closest?.('.btn-sound')) { audio.set(true); syncSound(); }
   };
   addEventListener('pointerdown', autoplay, true);
   addEventListener('keydown', autoplay, true);

@@ -7,7 +7,9 @@
 // margin past the holes stays inside the ring, so the wire is always seen over it.
 
 const RAD = Math.PI / 180;
-export const HOLE = 16, RING = 12; // from the page's top edge to its holes; the wire's radius
+// From the page's top edge to its holes, and the wire's radius. The margin has to be shorter than
+// the radius: that is what keeps the pages' top edges from going through each other.
+export const HOLE = 9, RING = 12;
 const LAP = 0.8;
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
@@ -226,6 +228,7 @@ export function notepad(pages, [inside, over], { time = 1200 } = {}) {
       const c0 = spot(...mid, l), dx = spot(mid[0] + 1, mid[1], l), dy = spot(mid[0], mid[1] + 1, l);
       const a = dx[0] - c0[0], b = dx[1] - c0[1], c = dy[0] - c0[0], d = dy[1] - c0[1];
       const front = a * d - b * c > 0, side = front ? 1 : -1;
+      if (front && l.high < 0) continue; // behind the pad, a page's front faces away
       const facing = side * (-Math.sin(l.a) * (p.sin * LIGHT[0] + p.cos * LIGHT[1]) + Math.cos(l.a) * LIGHT[2]);
       const tone = Math.min(1, 0.9 + 0.1 * Math.max(0, facing) / LIGHT[2]), paper = front ? PAPER : BACK;
       ctx.save();
