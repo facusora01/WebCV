@@ -20,13 +20,11 @@ test('every project is complete in both languages, with unique id and folder', (
   }
 });
 
-test('the film on the TV is Full HD, at 30 frames a second or more', () => {
-  // an mp4's video track: its clock (mdhd) and how long each frame lasts (stts)
-  const mp4 = readFileSync(new URL('../public/videos/last-lamp.mp4', import.meta.url));
-  const clock = mp4.readUInt32BE(mp4.indexOf('mdhd') + 16), frame = mp4.readUInt32BE(mp4.indexOf('stts') + 16);
-  assert.ok(clock / frame >= 30, `${clock / frame} fps`);
-  // and its picture's height (avc1)
-  assert.ok(mp4.readUInt16BE(mp4.indexOf('avc1', mp4.indexOf('stsd')) + 30) >= 1080);
+test('the TV lists only hobby projects', () => {
+  const tv = read('src/screens.js').match(/function tvApp[\s\S]*?\n}/)[0];
+  const ids = [...tv.matchAll(/\[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]));
+  assert.ok(ids.length > 5);
+  for (const id of ids) assert.ok(projects.find((p) => p.id === id).free, id);
 });
 
 test('both languages have the same interface strings', () => {

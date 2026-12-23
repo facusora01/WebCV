@@ -608,7 +608,7 @@ export const hotspots = {
   nightstand: { label: L('Nightstand', 'Mesa de luz') },
   monitor:  { zone: 'desk', label: L('Terminal', 'Terminal') },
   monitor2: { zone: 'desk', label: L('Computer', 'Computadora') },
-  tv:       { zone: 'desk', label: L('modreel', 'modreel') },
+  tv:       { zone: 'desk', label: L('Hobby projects', 'Proyectos por hobby') },
   phone:    { zone: 'desk', label: L('Contact', 'Contacto') },
   ps5:      { zone: 'desk', label: L('Games', 'Juegos') },
   creeper:  { zone: 'desk', label: L('Mods', 'Mods') },
@@ -671,9 +671,9 @@ export const motibotPhrases = [
 // Text drawn inside the 3D scene (screens, cards, the notebook).
 export const screenText = {
   en: {
-    aboutFilm: 'Filmed with modreel', film: 'Back to the film', back: 'Back',
+    back: 'Back',
     private: 'Private project', soon: 'Coming soon', visit: 'Visit site ↗', repo: 'Source ↗',
-    games: 'Games', mods: 'Mods', queue: 'PRINT QUEUE',
+    games: 'Hobby projects', mods: 'Mods', queue: 'PRINT QUEUE',
     serverHint: 'click a process to see what it is',
     contactLead: 'Open to internships, freelance work and interesting problems.',
     aboutTitle: 'About me',
@@ -687,9 +687,9 @@ export const screenText = {
     cheat: ['CHEAT SHEET', ['ls', 'list'], ['cd <project>', 'go in'], ['cat README.md', 'read it'], ['cd ..', 'go back'], ['Tab', 'autocomplete'], ['help', 'every command']]
   },
   es: {
-    aboutFilm: 'Filmado con modreel', film: 'Volver al corto', back: 'Volver',
+    back: 'Volver',
     private: 'Proyecto privado', soon: 'Próximamente', visit: 'Ver sitio ↗', repo: 'Código ↗',
-    games: 'Juegos', mods: 'Mods', queue: 'COLA DE IMPRESIÓN',
+    games: 'Proyectos por hobby', mods: 'Mods', queue: 'COLA DE IMPRESIÓN',
     serverHint: 'hacé click en un proceso para ver qué es',
     contactLead: 'Abierto a pasantías, trabajos freelance y problemas interesantes.',
     aboutTitle: 'Sobre mí',

@@ -41,8 +41,8 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | *The last lamp*, a short film made with modreel (muted, 1080p at 60 frames a second, plays only up close), with a page about modreel |
-| Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
+| Desk | TV | Console menu with the hobby projects (`free` only, never client or professional work) |
+| Desk | Purple DualSense on the PC tower | The same menu, with the controller in your hands |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
