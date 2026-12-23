@@ -381,7 +381,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     put(f, new THREE.PlaneGeometry(0.085, 0.112), paperMat(pic.tex), [0, 0.065, 0.0071], [-0.15, 0, 0]);
   }
 
-  const wallet = buildWallet(table, [0.2, 0.77, -0.12], page, avatar, anim);
+  const wallet = buildWallet(table, [0.225, 0.77, -0.12], page, avatar, anim);
   hotspots.wallet = { kind: 'wallet', group: wallet.group, anchor: [0, 0.07, 0] };
 
   // 3D printer (Creality bed-slinger): its touch screen holds the print queue
@@ -402,7 +402,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     M('#ffffff', { transparent: true, opacity: 0.45, roughness: 0.3 }));
 
   // block cow, facing whoever walks up to the table: Agropampa, with its ear tag
-  hotspots.cow = buildCow(group(table, [0.2, 0.77, 0.12], 'cow', -0.5));
+  hotspots.cow = buildCow(group(table, [0.215, 0.77, 0.12], 'cow', -0.5));
   Object.assign(hotspots.cow, { aspect: 0.8, pages: [page(400, 500, earTag), page(400, 500, earTagBack)] });
 
   // yellow backpack on the floor at the end of the table: the notebook inside holds the experience
@@ -723,19 +723,26 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
 // ---------- the Agropampa cow: Minecraft's proportions, its coat painted here pixel by pixel ----------
 // Sizes in pixels, 24 to the cow's height. The coat is a function of where each pixel is on
 // the cow, so the patches wrap around its edges; all the faces share one texture.
-const COW_FACE = ['bbbwwbbb', 'bbwwwwbb', 'bbbwwbbb', 'kebwwbek', 'bbbwwbbb', 'bmmmmmmb', 'mnmmmmnm', 'mmmmmmmm'];
-const COW_INK = { b: [70, 52, 38], w: [222, 217, 208], k: [16, 14, 18], e: [240, 238, 232], m: [205, 170, 156], n: [92, 62, 58], h: [58, 54, 56], g: [168, 160, 148], u: [226, 160, 158] };
-const COW_PATCHES = [[-6, 21, 5, 4.6], [2, 23, -4, 4.2], [-1, 15, 6, 3.4], [-8, 17, -5, 4], [6, 14, -6, 3.2], [5, 20, 6, 2.6], [-3, 12, 0, 4.5]]; // x, y, z, radius
+// Dark brown with light grey patches, a white muzzle, pink ears and black hooves, like the game's.
+// The colours are bluer than they look: the room's warm light turns them back.
+const COW_FACE = ['bbbggbbb', 'bbgggbbb', 'bbgggbbb', 'bbbggbbb', 'kwbgbbwk', 'bbbbbbbb', 'bbwwwwbb', 'bwknnkwb'];
+const COW_INK = { b: [45, 38, 35], g: [138, 146, 160], w: [214, 222, 236], k: [10, 9, 10], n: [88, 88, 88], h: [18, 17, 18], c: [74, 74, 74], p: [222, 148, 150] };
+const COW_PATCHES = [[-7, 21, 5, 4.4], [1, 23, -4, 4], [0, 15, 7, 3.6], [-8, 17, -5, 4], [5, 14, -7, 3.6], [6, 21, 6, 2.6], [-3, 21, -7, 2.4], [-6, 3, 7, 2.4], [7, 8, 6, 2.2], [4, 9, -7, 2.2]]; // x, y, z, radius
 function buildCow(g) {
   const PX = 0.0054, ATLAS = 128;
   const at = { x: 0, y: 0, row: 0 }, jobs = [];
-  const patched = (x, y, z) => (COW_PATCHES.some(([a, b, c, r]) => Math.hypot(x - a, y - b, z - c) < r) ? 'w' : 'b');
+  const noise = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5; return n - Math.floor(n); };
+  const patched = (x, y, z) => (COW_PATCHES.some(([a, b, c, r]) => Math.hypot(x - a, y - b, z - c) < r + noise(Math.floor(x / 2), Math.floor(y / 2), Math.floor(z / 2)) * 1.6 - 0.8) ? 'g' : 'b'); // ragged edges
   const parts = [
     [[18, 10, 12], [0, 17, 0], patched],
-    [[6, 8, 8], [11, 20, 0], (x, y, z) => (x > 13.9 ? COW_FACE[Math.floor(24 - y)][Math.floor(z + 4)] : y < 17 && x > 11 ? 'm' : y > 23.9 && Math.abs(z) < 1 ? 'w' : 'b')],
-    ...[-5, 5].map((z) => [[1, 3, 1], [11, 24.5, z * 0.9], () => 'g']),
-    ...[[-7, -4], [-7, 4], [6, -4], [6, 4]].map(([x, z]) => [[4, 12, 4], [x, 6, z], (a, y) => (y < 2 ? 'h' : y < 5 ? 'w' : 'b')]),
-    [[6, 1, 4], [-4, 11.5, 0], () => 'u']
+    [[6, 8, 8], [11, 20, 0], (x, y, z) => {
+      if (x > 13.9) return COW_FACE[Math.floor(24 - y)][Math.floor(z + 4)];
+      if (Math.abs(z) > 3.9 && x > 9 && x < 12 && y > 21 && y < 23) return 'p'; // ears
+      return y > 23.9 && Math.abs(z) < 1.1 && x > 10 ? 'g' : 'b';
+    }],
+    ...[-5, 5].map((z) => [[1, 3, 1], [11, 24.5, z * 0.9], () => 'c']),
+    ...[[-7, -4], [-7, 4], [6, -4], [6, 4]].map(([x, z]) => [[4, 12, 4], [x, 6, z], (a, y, b) => (y < 1 ? 'h' : patched(a, y, b))]),
+    [[6, 1, 4], [-4, 11.5, 0], () => 'p']
   ];
   for (const [size, pos, ink] of parts) {
     const geo = new THREE.BoxGeometry(...size).translate(...pos), p = geo.attributes.position, uv = geo.attributes.uv;
@@ -751,11 +758,11 @@ function buildCow(g) {
     jobs.at(-1).geo = geo;
   }
   const coat = canvasTex(ATLAS, ATLAS, (ctx) => {
-    ctx.fillStyle = '#463426'; ctx.fillRect(0, 0, ATLAS, ATLAS);
+    ctx.fillStyle = '#2d2623'; ctx.fillRect(0, 0, ATLAS, ATLAS);
     const q = new THREE.Vector3();
     for (const { a, right, down, w, h, ink, x, y } of jobs) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
       q.copy(a).addScaledVector(right, (i + 0.5) / w).addScaledVector(down, (j + 0.5) / h);
-      const n = Math.sin((x + i) * 127.1 + (y + j) * 311.7) * 43758.5, shade = 0.88 + 0.24 * (n - Math.floor(n)); // each pixel a little lighter or darker
+      const shade = 0.84 + 0.1 * noise(x + i, y + j, 0) + 0.18 * noise(Math.floor(q.x / 3), Math.floor(q.y / 2), Math.floor(q.z / 3)); // in blotches, and pixel by pixel
       ctx.fillStyle = `rgb(${COW_INK[ink(q.x, q.y, q.z)].map((v) => Math.min(255, Math.round(v * shade)))})`;
       ctx.fillRect(x + i, y + j, 1, 1);
     }
@@ -764,7 +771,7 @@ function buildCow(g) {
   const mat = paperMat(coat.tex);
   for (const { geo } of jobs) if (geo) put(g, geo, mat, [0, 0, 0]);
   // a yellow tag on each ear, so one shows from either side; the inspect view flies from the near one
-  const [tag] = [1, -1].map((side) => box(g, [0.013, 0.016, 0.003], [10.5 * PX, 20.5 * PX, side * 4.4 * PX], '#f2c230'));
+  const [tag] = [1, -1].map((side) => box(g, [0.013, 0.016, 0.003], [10.5 * PX, 19.4 * PX, side * 4.4 * PX], '#f2c230'));
   tag.userData.keep = true;
   return { kind: 'inspect', group: g, anchor: [0, 0.17, 0], from: tag, sound: 'moo' };
 }
@@ -1202,7 +1209,7 @@ const skillFront = (c) => (ctx, w, h, L) => {
 };
 
 const ID_FIELDS = {
-  en: ['DEVELOPER ID', ['SURNAME', 'SORASIO'], ['NAME', 'FACUNDO'], ['UNIVERSITY', 'FIUBA'], ['ROLE', 'CS STUDENT · DEV']],
+  en: ['DEVELOPER ID', ['SURNAME', 'SORASIO'], ['NAME', 'FACUNDO'], ['UNIVERSITY', 'FIUBA'], ['ROLE', 'SWE STUDENT · DEV']],
   es: ['CREDENCIAL DEV', ['APELLIDO', 'SORASIO'], ['NOMBRE', 'FACUNDO'], ['UNIVERSIDAD', 'FIUBA'], ['ROL', 'ESTUDIANTE · DEV']]
 };
 const idFrontDraw = (avatar) => (ctx, w, h, L) => {

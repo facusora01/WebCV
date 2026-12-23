@@ -45,7 +45,7 @@ export const ui = {
     walletHintTouch: 'Tap a card to read it · tap outside to close',
     id: {
       header: 'DEVELOPER ID', surname: 'Surname', name: 'Name', role: 'Occupation',
-      roleValue: 'CS student · developer', nat: 'Nationality', natValue: 'Argentine',
+      roleValue: 'Software Engineering student', nat: 'Nationality', natValue: 'Argentine',
       uni: 'University', base: 'Based in', baseValue: 'Buenos Aires, AR', pets: 'Pets', petsValue: '2 dogs'
     }
   },
