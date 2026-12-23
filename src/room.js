@@ -302,7 +302,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
     // clock in the console menu, a click, or the info button that comes with focusing. The
     // film's 60 frames a second go straight to the graphics card instead, on a plane just in
-    // front: its picture without its black bars (92 of 720 rows each), so the button stays in view.
+    // front: its picture without its black bars (an eighth of its height each), so the button stays in view.
     let lastTv = null, film = null;
     anim.push((t, dt, view) => {
       app.play();

@@ -42,34 +42,36 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   addEventListener('resize', () => { if (innerWidth !== cvWidth) { cvWidth = innerWidth; relay(); } });
   document.fonts.addEventListener('loadingdone', relay);
   // Going in, you look down at the floor: the room slides up, the parquet comes from below and
-  // the sheets on screen drop onto it one by one. Going out is the same move backwards, and
-  // either can turn around halfway.
+  // the sheets on screen drop onto it. Going out, you look up again: the floor sinks in one
+  // piece, its sheets lying on it, and the room comes back down. Turning around halfway, each
+  // thing leaves from where it is. The room stands still meanwhile (see main.js).
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.4, 0, 0.25, 1)', UP = '0 -40%', DOWN = '0 100%', HOME = '0 0';
   let cvOpen = false;
-  function lookDown() {
-    const go = (el, from, to, duration, delay = 0) => el.animate([from, to], { duration, delay, easing: 'cubic-bezier(0.4, 0, 0.25, 1)', fill: 'backwards' });
-    const seen = [...cv.querySelectorAll('.cv-sheet')].filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
-    return [
-      go($('#scene'), { translate: '0 0' }, { translate: '0 -40%' }, 650),
-      go(cv, { translate: '0 100%' }, { translate: '0 0' }, 650),
-      ...seen.map((el, i) => go(el, { translate: `${i % 2 ? 40 : -40}px -70vh`, rotate: `${i % 2 ? 9 : -9}deg` }, { translate: '0 0', rotate: '0deg' }, 600, 200 + i * 110))
-    ];
+  function landed() {
+    if (moves.some((m) => m.playState !== 'finished')) return;
+    cv.hidden = !cvOpen;
+    document.body.classList.toggle('cv-open', cvOpen);
+    document.body.classList.remove('cv-moving');
+    for (const m of moves.splice(0)) m.cancel();
+    if (late) { late = false; relay(); }
   }
   function turnCV(open) {
+    if (open === cvOpen) return;
     cvOpen = open;
-    document.body.classList.toggle('cv-open', open);
-    const landed = () => {
-      if (moves.some((m) => m.playState !== 'finished')) return;
-      cv.hidden = !cvOpen;
-      for (const m of moves.splice(0)) m.cancel();
-      if (late) { late = false; relay(); }
-    };
     if (still.matches || document.body.classList.contains('no-webgl')) return landed();
-    if (!moves.length) {
-      moves = lookDown();
-      for (const m of moves) { m.onfinish = landed; if (!open) m.finish(); }
+    document.body.classList.add('cv-open', 'cv-moving');
+    const fresh = !moves.length;
+    const slide = (el, from, to) => moves.push(el.animate([{ translate: fresh ? from : getComputedStyle(el).translate }, { translate: to }], { duration: 650, easing: EASE, fill: 'forwards' }));
+    slide($('#scene'), open ? HOME : UP, open ? UP : HOME);
+    slide(cv, open ? DOWN : HOME, open ? HOME : DOWN);
+    if (fresh && open) {
+      [...cv.querySelectorAll('.cv-sheet')].filter((el) => el.offsetTop < innerHeight).forEach((el, i) => {
+        const side = i % 2 ? 1 : -1;
+        moves.push(el.animate([{ translate: `${side * 40}px -70vh`, rotate: `${side * 9}deg` }, { translate: HOME, rotate: '0deg' }], { duration: 600, delay: 200 + i * 110, easing: EASE, fill: 'backwards' }));
+      });
     }
-    for (const m of moves) { m.playbackRate = open ? 1 : -1.3; m.play(); }
+    for (const m of moves) m.onfinish = landed;
   }
   function openCV() {
     if (cv.hidden) {
