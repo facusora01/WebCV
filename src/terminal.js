@@ -20,7 +20,7 @@ const MSG = {
     noDir: (c, d) => `${c}: no such directory: ${d}`,
     noFile: (f) => `cat: ${f}: no such file`,
     isDir: (f) => `cat: ${f}: is a directory`,
-    whoami: 'Facundo Sorasio · Computer Engineering student at UBA'
+    whoami: 'Facundo Sorasio · Software Engineering student at UBA'
   },
   es: {
     welcome: ['Bienvenido a facu@room. Escribí `ls projects` y después `cd <nombre>`.', 'Tab autocompleta. `help` muestra todos los comandos.'],
