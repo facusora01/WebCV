@@ -1,7 +1,7 @@
 // The HTML layer on top of the room: markers, the hint line, the top bar and the
 // classic CV. Everything else is shown inside the room itself.
 import { ui as STR, hotspots } from './content.js';
-import { cvHtml, wireCarousel, esc } from './cv.js';
+import { cvHtml, layOut, wireCarousel, esc } from './cv.js';
 
 const $ = (s) => document.querySelector(s);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -31,19 +31,58 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   // ---------- classic CV (see cv.js) ----------
   function renderCV() {
     $('#cv-body').innerHTML = cvHtml(lang, import.meta.env.BASE_URL);
-    if (!cv.hidden) wireCarousel(cv);
+    if (cv.hidden) return;
+    layOut($('#cv-body'));
+    wireCarousel(cv);
+  }
+  // the text's height changes with the sheet's width, and once the handwriting font arrives
+  let cvWidth = innerWidth;
+  let moves = [], late = false; // sheets on the move aren't dealt again until they land
+  const relay = () => { if (moves.length) late = true; else if (!cv.hidden) layOut($('#cv-body')); };
+  addEventListener('resize', () => { if (innerWidth !== cvWidth) { cvWidth = innerWidth; relay(); } });
+  document.fonts.addEventListener('loadingdone', relay);
+  // Going in, you look down at the floor: the room slides up, the parquet comes from below and
+  // the sheets on screen drop onto it. Going out, you look up again: the floor sinks in one
+  // piece, its sheets lying on it, and the room comes back down. Turning around halfway, each
+  // thing leaves from where it is. The room stands still meanwhile (see main.js).
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.4, 0, 0.25, 1)', UP = '0 -40%', DOWN = '0 100%', HOME = '0 0';
+  let cvOpen = false;
+  function landed() {
+    if (moves.some((m) => m.playState !== 'finished')) return;
+    cv.hidden = !cvOpen;
+    document.body.classList.toggle('cv-open', cvOpen);
+    document.body.classList.remove('cv-moving');
+    for (const m of moves.splice(0)) m.cancel();
+    if (late) { late = false; relay(); }
+  }
+  function turnCV(open) {
+    if (open === cvOpen) return;
+    cvOpen = open;
+    if (still.matches || document.body.classList.contains('no-webgl')) return landed();
+    document.body.classList.add('cv-open', 'cv-moving');
+    const fresh = !moves.length;
+    const slide = (el, from, to) => moves.push(el.animate([{ translate: fresh ? from : getComputedStyle(el).translate }, { translate: to }], { duration: 650, easing: EASE, fill: 'forwards' }));
+    slide($('#scene'), open ? HOME : UP, open ? UP : HOME);
+    slide(cv, open ? DOWN : HOME, open ? HOME : DOWN);
+    if (fresh && open) {
+      [...cv.querySelectorAll('.cv-sheet')].filter((el) => el.offsetTop < innerHeight).forEach((el, i) => {
+        const side = i % 2 ? 1 : -1;
+        moves.push(el.animate([{ translate: `${side * 40}px -70vh`, rotate: `${side * 9}deg` }, { translate: HOME, rotate: '0deg' }], { duration: 600, delay: 200 + i * 110, easing: EASE, fill: 'backwards' }));
+      });
+    }
+    for (const m of moves) m.onfinish = landed;
   }
   function openCV() {
-    cv.hidden = false; // shown first: the carousel measures itself
-    renderCV();
-    document.body.classList.add('cv-open');
+    if (cv.hidden) {
+      cv.hidden = false; // shown first: the carousel measures itself
+      renderCV();
+    }
+    turnCV(true);
     $('#cv-close').focus({ preventScroll: true });
   }
-  function closeCV() {
-    cv.hidden = true;
-    document.body.classList.remove('cv-open');
-  }
-  $('#btn-cv').addEventListener('click', () => (cv.hidden ? openCV() : closeCV()));
+  const closeCV = () => turnCV(false);
+  $('#btn-cv').addEventListener('click', openCV);
   $('#cv-close').addEventListener('click', closeCV);
   $('#cv-print').addEventListener('click', () => print());
 
@@ -66,7 +105,7 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
       return;
     }
     if (e.key === 'Escape') {
-      if (!cv.hidden && !document.body.classList.contains('no-webgl')) closeCV();
+      if (cvOpen && !document.body.classList.contains('no-webgl')) closeCV();
       else onTermKey(e); // the scene treats Escape as "step back"
     }
   });
@@ -103,14 +142,15 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   });
 
   // ---------- sound ----------
-  function syncSound() { $('#btn-sound').setAttribute('aria-pressed', String(audio.on())); }
-  $('#btn-sound').addEventListener('click', () => { audio.toggle(); syncSound(); });
+  const soundButtons = document.querySelectorAll('.btn-sound'); // in the room and in the classic CV
+  function syncSound() { for (const b of soundButtons) b.setAttribute('aria-pressed', String(audio.on())); }
+  for (const b of soundButtons) b.addEventListener('click', () => { audio.toggle(); syncSound(); });
   // the music starts on its own with the visitor's first click or key (browsers don't
   // let a page play sound before that); a first click on the sound button decides itself
   const autoplay = (e) => {
     removeEventListener('pointerdown', autoplay, true);
     removeEventListener('keydown', autoplay, true);
-    if (!audio.on() && !e.target.closest?.('#btn-sound')) { audio.set(true); syncSound(); }
+    if (!audio.on() && !e.target.closest?.('.btn-sound')) { audio.set(true); syncSound(); }
   };
   addEventListener('pointerdown', autoplay, true);
   addEventListener('keydown', autoplay, true);
@@ -199,7 +239,11 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
       for (const [k, m] of Object.entries(markers)) m.classList.toggle('hot', k === id);
       handleBtn.classList.toggle('hot', id === 'handle');
     },
-    loaded() { document.body.classList.add('loaded'); },
+    loaded() {
+      document.body.classList.add('loaded');
+      // the classic CV's fonts, ahead of time: arriving late they would deal its sheets again mid-move
+      for (const f of ["16px 'Shantell Sans'", "600 16px 'Shantell Sans'", "700 16px 'Shantell Sans'", "16px 'Mansalva'"]) document.fonts.load(f);
+    },
     noWebgl() {
       document.body.classList.add('no-webgl', 'loaded');
       openCV();

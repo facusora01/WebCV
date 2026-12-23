@@ -103,14 +103,13 @@ export function tvApp({ still = false } = {}) {
   const app = { mode: 'film', info: false, sel: 0, focused: false, poster: new Image(), video: null };
   app.poster.src = `${import.meta.env.BASE_URL}videos/last-lamp.jpg`;
   app.setMode = (m) => { app.mode = m; app.info = false; app.sel = 0; };
-  // called every frame: starts and stops the film; true while it is running
+  // called every frame: starts and stops the film (room.js puts it on the screen)
   app.play = () => {
     const on = app.focused && app.mode === 'film' && !app.info && !still;
     if (on && !app.video) {
       app.video = Object.assign(document.createElement('video'), { src: `${import.meta.env.BASE_URL}videos/last-lamp.mp4`, muted: true, loop: true, playsInline: true });
     }
     if (app.video && on === app.video.paused) { if (on) app.video.play().catch(() => {}); else app.video.pause(); }
-    return on;
   };
   app.draw = (u) => {
     if (app.mode === 'console') return drawConsole(u, app, ['leaguedt', 'automatch', 'lootmarket', 'readingmarathon', 'vhshighlighter']);
@@ -118,9 +117,7 @@ export function tvApp({ still = false } = {}) {
     if (app.info) return drawProjectSheet(u, P('modreel'), { bg: '#17130c', accent: '#ffcf5a', back: () => { app.info = false; }, backLabel: u.T.film });
     const { ctx, w, h, T } = u;
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-    const v = app.video;
-    if (v?.readyState >= 2) drawCover(ctx, v, 0, 0, w, h, v.videoWidth, v.videoHeight);
-    else if (app.poster.naturalWidth) drawCover(ctx, app.poster, 0, 0, w, h);
+    if (app.poster.naturalWidth) drawCover(ctx, app.poster, 0, 0, w, h);
     if (app.focused) {
       ctx.font = `bold 22px ${SANS}`;
       const label = `ⓘ  ${T.aboutFilm}`, bw = ctx.measureText(label).width + 40;

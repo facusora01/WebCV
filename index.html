@@ -21,10 +21,11 @@
     <meta property="og:image:alt" content="Facundo's room: two desks under the window, a 3D printer, a TV on the wall and a red nightstand">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="icon" type="image/png" href="images/icons/web/webIcon.png">
+    <link rel="icon" type="image/svg+xml" href="images/icons/icon.svg">
+    <link rel="apple-touch-icon" href="images/icons/icon-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Mansalva&family=Shantell+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script type="module" src="/src/main.js"></script>
     <!-- back from AILive: black from the first paint, until the camera is placed inside monitor 2 -->
     <script>if (new URLSearchParams(location.search).get('from') === 'ailive') document.documentElement.classList.add('from-ailive');</script>
@@ -46,7 +47,7 @@
             <span class="brand-name">facundo sorasio</span>
         </a>
         <nav class="actions">
-            <button id="btn-sound" class="pill" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="sound">Sound</span></button>
+            <button class="pill btn-sound" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="sound">Sound</span></button>
             <div class="pill lang-switch" role="group" aria-label="Language / Idioma">
                 <button data-lang="es" aria-pressed="false">ES</button>
                 <button data-lang="en" aria-pressed="false">EN</button>
@@ -75,6 +76,7 @@
     <div id="cv" class="cv" hidden>
         <div class="cv-bar">
             <button id="cv-close" class="pill" data-t="room">Back to the room</button>
+            <button class="pill btn-sound" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="sound">Sound</span></button>
             <div class="pill lang-switch" role="group" aria-label="Language / Idioma">
                 <button data-lang="es" aria-pressed="false">ES</button>
                 <button data-lang="en" aria-pressed="false">EN</button>
@@ -89,7 +91,7 @@
 
     <noscript>
         <div class="cv" style="display:block">
-            <div class="cv-inner">
+            <div class="cv-inner cv-sheet">
                 <h1>Facundo Sorasio</h1>
                 <p>Computer Engineering student at UBA. Real-time systems, bots, self-hosted infrastructure and web apps.</p>
                 <p><a href="mailto:facusorasio@hotmail.com">facusorasio@hotmail.com</a> · <a href="https://github.com/facusora01">github.com/facusora01</a></p>

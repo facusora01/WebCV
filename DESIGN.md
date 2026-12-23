@@ -25,9 +25,11 @@ The 3D colours live in `C` at the top of `src/room.js`; the CSS tokens in
 ## Type
 
 - Fraunces (serif): name, headings. Soft and warm, sets the lofi tone.
-- Inter: body text.
+- Inter: body text in the room and its panels.
 - JetBrains Mono: tags, labels, the terminal on the monitor.
-- Caveat (handwriting): the notebook, and the classic CV's headings, dates and notes.
+- Mansalva (pen handwriting): the classic CV's name, headings, dates, contact and tags.
+- Shantell Sans (neat handwriting): the classic CV's subtitles and text.
+- Caveat (handwriting): the notebook and the notes inside the 3D room.
 
 ## Room map
 
@@ -39,10 +41,10 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | *The last lamp*, a short film made with modreel (muted, plays only up close), with a page about modreel |
+| Desk | TV | *The last lamp*, a short film made with modreel (muted, 1080p at 60 frames a second, plays only up close), with a page about modreel |
 | Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
-| Desk | Phone | Contact app; the buttons open email, WhatsApp, GitHub |
+| Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
 | Printer table | Printer touch screen | Print queue: ShapeShifter, LetItRide |
 | Printer table | Blue printed cow | Its ear tag: Agropampa |
@@ -55,7 +57,8 @@ clickable. Clicking outside, or Esc, always steps back one level.
 | Desk | Claudio | Chirps, shuts his eyes and jumps |
 | Room | MotiBot, on the shelf above the server | Walk up to him; each click is a motivational phrase (a small copy of MotiBot's own library) |
 
-CDF is never shown anywhere on the site. AgroScanner and Farmacéutica are not shown until
+CDF is never shown anywhere on the site. Neither is Facundo's phone number: contact is email
+and GitHub only. AgroScanner and Farmacéutica are not shown until
 Facundo says they are ready (`npm test` checks it). The ID and the cards in the wallet are
 made up: no real document numbers, no real bank or government branding.
 
@@ -64,9 +67,24 @@ made up: no real document numbers, no real bank or government branding.
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
-- The classic CV (`src/cv.js`) is the backpack's notebook open on the parquet: ruled paper, blue
-  ink, red dates, highlighter tags. It reads top to bottom like a PDF and prints as one. Text sits
-  on the rules, so its spacing goes in multiples of `--rule`.
+- Going into the classic CV you look down at the floor: the room slides up, the parquet comes from
+  below and the sheets drop onto it. Going out, the floor sinks in one piece
+  with its sheets on it, and the room comes back down.
+- Videos never run below 30 frames a second. They go to the graphics card as a video texture, never
+  through a canvas: that alone slowed the whole room down to 40 frames a second.
+- The classic CV (`src/cv.js`) is loose sheets from the backpack's notebook on the parquet, each a
+  little tilted: three holes, blank head and foot, ruled paper, blue ink, red dates. It reads top to bottom like a PDF and prints as
+  one. Text sits on the rules, so its spacing goes in multiples of `--rule`.
+- Everything on the sheets is something you would find on paper, never a web widget: tags are sticky
+  flags and the stack is label maker strips (each tag and each technology keeps its own colour), links are boxed with the pen,
+  a private or upcoming project has a rubber stamp, and the arrows are drawn with the pen.
+- The main projects are a notepad with a wire binding on top (`src/notepad.js`). Its pages are real
+  sheets, bent without stretching and drawn in perspective: the bottom right corner leads, the page
+  covers what is written above and hangs down behind; its holes ride the wire, which stays in sight
+  over the margin; going back is the same
+  path in reverse. Paper is matt (it only gets lighter or darker, never shines), and pages turned
+  quickly fly together: a turn is never cut short.
+- `stack` lists only what matters to understand the project, not every tool in the repo.
 - In `projects`, `featured` puts a project in the CV's carousel and `free` under "Free time": mods
   and games never mix with the professional work.
 - Respect `prefers-reduced-motion`: camera moves become instant.

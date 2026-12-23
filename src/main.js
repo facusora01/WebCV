@@ -682,7 +682,9 @@ function start() {
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 78 : 60;
     camera.updateProjectionMatrix();
+    blank = true; // a resized canvas is empty until it's drawn again
   }
+  let blank = false;
   addEventListener('resize', resize);
   resize();
 
@@ -692,6 +694,13 @@ function start() {
   const frustum = new THREE.Frustum(), projView = new THREE.Matrix4();
   const view = { sees: (o) => frustum.intersectsObject(o) };
   renderer.setAnimationLoop(() => {
+    // the classic CV covers the room: drawing it underneath only makes the paper stutter
+    if (document.body.classList.contains('cv-open') && !blank) {
+      clock.getDelta();
+      frames = 0; fpsSince = clock.elapsedTime;
+      return;
+    }
+    blank = false;
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     room.dogs.lookAt.copy(camera.position);

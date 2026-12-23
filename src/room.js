@@ -299,14 +299,22 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
     app.poster.onload = () => ui.redraw();
-    // Every redraw uploads the whole canvas, so only redraw when what it shows changes:
-    // the film's 24 frames a second while it plays, and otherwise the clock in the console
-    // menu, a click, or the info button that comes with focusing.
-    let lastTv = null;
+    // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
+    // clock in the console menu, a click, or the info button that comes with focusing. The
+    // film's 60 frames a second go straight to the graphics card instead, on a plane just in
+    // front: its picture without its black bars (an eighth of its height each), so the button stays in view.
+    let lastTv = null, film = null;
     anim.push((t, dt, view) => {
-      const playing = app.play();
+      app.play();
+      if (app.video && !film) {
+        const tex = new THREE.VideoTexture(app.video);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.repeat.set(0.96, 536 / 720); tex.offset.set(0.02, 92 / 720);
+        film = screenPlane(g, 0.92, 0.53 * 536 / 720, { tex }, [0, 0, 0.0265], 0.85);
+      }
+      if (film) film.visible = app.mode === 'film' && !app.info && app.video.readyState >= 2;
       if (!view.sees(mesh) && !app.focused) return;
-      const k = `${app.mode}${app.info}${app.focused}${playing ? Math.floor(app.video.currentTime * 24) : ''}${app.mode === 'console' ? baTime() : ''}`;
+      const k = `${app.mode}${app.info}${app.focused}${app.mode === 'console' ? baTime() : ''}`;
       if (k !== lastTv) { lastTv = k; ui.redraw(t); }
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };

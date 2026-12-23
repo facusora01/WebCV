@@ -23,6 +23,9 @@ export const ui = {
     features: 'Highlights',
     private: 'Private project',
     soon: 'Coming soon',
+    madeWith: 'made with',
+    seeCode: 'See the code',
+    seeSite: 'Visit the site',
     print: 'Print / PDF',
     prev: 'Previous project',
     next: 'Next project',
@@ -67,6 +70,9 @@ export const ui = {
     features: 'Lo destacado',
     private: 'Proyecto privado',
     soon: 'Próximamente',
+    madeWith: 'hecho con',
+    seeCode: 'Ver el código',
+    seeSite: 'Ver el sitio',
     print: 'Imprimir / PDF',
     prev: 'Proyecto anterior',
     next: 'Proyecto siguiente',
@@ -113,19 +119,19 @@ export const projects = [
     dir: 'modreel',
     title: 'modreel',
     tag: L('AI · GameDev · Video', 'IA · GameDev · Video'),
-    stack: ['Claude Code', 'Java', 'Fabric', 'NeoForge', 'Node.js', 'FFmpeg'],
+    stack: ['Claude Code', 'Minecraft'],
     private: true,
     summary: L(
-      'Films cinematic videos inside the real Minecraft from a conversation with Claude Code. You say what you want and how it should feel; it writes the script, builds the set, directs the actors, moves the camera and edits the video.',
-      'Filma videos cinematográficos dentro del Minecraft real a partir de una charla con Claude Code. Decís qué querés y qué tiene que transmitir; escribe el guion, arma el set, dirige a los actores, mueve la cámara y edita el video.'
+      'A Claude Code skill that films cinematic videos inside the real Minecraft. You say what you want and how it should feel; it writes the script, builds the set, directs the actors, moves the camera and edits the video.',
+      'Una skill de Claude Code que filma videos cinematográficos dentro del Minecraft real. Decís qué querés y qué tiene que transmitir; escribe el guion, arma el set, dirige a los actores, mueve la cámara y edita el video.'
     ),
     features: L(
       ['The game advances 1/60 s per frame while filming, so the camera never stutters, even with heavy shaders',
         'Works in steps: script, rehearsal takes, preview and final cut, with captions, sound and music',
-        'One film engine for Fabric, NeoForge and Forge'],
+        'Works with mods for Fabric, NeoForge and Forge'],
       ['El juego avanza 1/60 s por cuadro mientras filma, así la cámara nunca se traba, ni con shaders pesados',
         'Trabaja por etapas: guion, tomas de ensayo, vista previa y corte final, con subtítulos, sonido y música',
-        'Un solo motor de filmación para Fabric, NeoForge y Forge']
+        'Funciona con mods de Fabric, NeoForge y Forge']
     ),
     links: []
   },
@@ -179,7 +185,7 @@ export const projects = [
     dir: 'agropampa',
     title: 'Agropampa',
     tag: L('Web · Video · Client work', 'Web · Video · Cliente'),
-    stack: ['JavaScript', 'HTML', 'CSS', 'Node.js', 'Cloudflare R2'],
+    stack: ['JavaScript', 'Node.js', 'Cloudflare R2'],
     summary: L(
       'Website and video catalogue for a cattle auction: countdown, lots with filters and data sheets, sale conditions and contact by WhatsApp.',
       'Web y catálogo en video de un remate ganadero: cuenta regresiva, lotes con filtros y fichas, condiciones de venta y contacto por WhatsApp.'
@@ -370,7 +376,7 @@ export const projects = [
     dir: 'stackstorage',
     title: 'StackStorage',
     tag: L('Minecraft mod', 'Mod de Minecraft'),
-    stack: ['Java', 'Forge', 'NeoForge', 'Gradle'],
+    stack: ['Java', 'Forge', 'NeoForge'],
     summary: L(
       'Quick-stack your inventory into nearby containers and sort chests with one click, alphabetically or into columns by material.',
       'Guardá tu inventario en los cofres cercanos y ordená cofres con un click, alfabéticamente o en columnas por material.'
@@ -415,7 +421,7 @@ export const projects = [
     dir: 'reading-marathon',
     title: 'Reading Marathon',
     tag: L('Project Zomboid mod', 'Mod de Project Zomboid'),
-    stack: ['Lua', 'Build 42'],
+    stack: ['Lua'],
     summary: L(
       'Adds a “reading marathon” action: sitting on a couch, your character reads skill books first and recipes next, snacks automatically and takes a break with a magazine when bored.',
       'Agrega la acción “maratón de lectura”: sentado en un sillón, el personaje lee primero los libros de skill y después las recetas, come snacks solo y se toma un respiro con una revista si se aburre.'
@@ -429,7 +435,7 @@ export const projects = [
     dir: 'vhs-highlighter',
     title: 'VHS Highlighter',
     tag: L('Project Zomboid mod', 'Mod de Project Zomboid'),
-    stack: ['Lua', 'Build 42', 'Python'],
+    stack: ['Lua'],
     summary: L(
       'Draws a coloured bar next to every VHS tape that teaches a skill. The colour comes from the tape’s own XP codes, so tapes added by updates or other mods work without a list.',
       'Dibuja una barra de color al lado de cada VHS que enseña una habilidad. El color sale de los códigos de XP de la propia cinta, así que las que agregan las actualizaciones u otros mods andan sin una lista.'
@@ -471,7 +477,7 @@ export const projects = [
     dir: 'letitride',
     title: 'LetItRide',
     tag: L('Bot · Game', 'Bot · Juego'),
-    stack: ['Node.js', 'WhatsApp', 'Linux'],
+    stack: ['Node.js', 'WhatsApp'],
     summary: L(
       'WhatsApp casino bot built around a live European roulette, with weekly credits and games that start on a schedule.',
       'Bot de casino de WhatsApp centrado en una ruleta europea en vivo, con créditos semanales y partidas que arrancan por horario.'
@@ -561,7 +567,7 @@ export const education = {
 
 export const contact = [
   { label: 'Email', value: 'facusorasio@hotmail.com', url: 'mailto:facusorasio@hotmail.com' },
-  { label: 'GitHub', value: 'github.com/facusora01', url: 'https://github.com/facusora01' },
+  { label: 'GitHub', value: 'github.com/facusora01', url: 'https://github.com/facusora01' }
 ];
 
 // Clickable things in the room. Objects with a `zone` are only clickable once you

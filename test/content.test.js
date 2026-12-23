@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { projects, contact, ui, screenText } from '../src/content.js';
-import { cvHtml, esc } from '../src/cv.js';
+import { cvHtml, colours, tagsOf, paginate, esc } from '../src/cv.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -18,6 +18,15 @@ test('every project is complete in both languages, with unique id and folder', (
     assert.equal(p.features.en.length, p.features.es.length, p.id);
     assert.ok(!(p.free && p.featured), `${p.id}: free time projects stay out of the carousel`);
   }
+});
+
+test('the film on the TV is Full HD, at 30 frames a second or more', () => {
+  // an mp4's video track: its clock (mdhd) and how long each frame lasts (stts)
+  const mp4 = readFileSync(new URL('../public/videos/last-lamp.mp4', import.meta.url));
+  const clock = mp4.readUInt32BE(mp4.indexOf('mdhd') + 16), frame = mp4.readUInt32BE(mp4.indexOf('stts') + 16);
+  assert.ok(clock / frame >= 30, `${clock / frame} fps`);
+  // and its picture's height (avc1)
+  assert.ok(mp4.readUInt16BE(mp4.indexOf('avc1', mp4.indexOf('stsd')) + 30) >= 1080);
 });
 
 test('both languages have the same interface strings', () => {
@@ -46,7 +55,23 @@ test('the classic CV shows every project once, hobbies only under free time', ()
   }
 });
 
-test('no phone number anywhere in the contact details', () => {
-  assert.deepEqual(contact.map((c) => c.label).sort(), ['Email', 'GitHub']);
-  assert.doesNotMatch(JSON.stringify(contact), /wa\.me|tel:|\+\d/);
+test('the CV is dealt onto sheets in order, with no heading left alone at the bottom', () => {
+  const p = (h) => ({ h }), head = (h) => ({ h, head: true });
+  assert.deepEqual(paginate([p(40), p(40), p(40)], 100, 10), [[0, 1], [2]]);
+  assert.deepEqual(paginate([p(50), head(20), p(40)], 100, 10), [[0], [1, 2]]);
+  assert.deepEqual(paginate([p(30), p(500), p(30)], 100, 10), [[0], [1], [2]]);
+  assert.deepEqual(paginate([p(45), p(45)], 100, 10), [[0, 1]]);
+});
+
+test('contact is email and GitHub only, with no phone number', () => {
+  assert.deepEqual(contact.map((c) => c.label), ['Email', 'GitHub']);
+  for (const l of ['en', 'es']) assert.doesNotMatch(cvHtml(l), /wa\.me|tel:|\+54/);
+});
+
+test('no project repeats a colour among its tags or in its stack', () => {
+  for (const [groups, n] of [[projects.map((p) => tagsOf(p, 'en')), 10], [projects.map((p) => p.stack), 8]]) {
+    const of = colours(groups, n);
+    for (const g of groups) assert.equal(new Set(g.map((x) => of.get(x))).size, g.length, g.join());
+  }
+  for (const p of projects) assert.equal(tagsOf(p, 'en').length, tagsOf(p, 'es').length, p.id);
 });
