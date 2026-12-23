@@ -174,7 +174,6 @@ function start() {
     if (mode === 'screen' || mode === 'terminal') {
       const app = byId[top.focus]?.app;
       if (app) app.focused = false;
-      byId.tv.app.setMode('console');
     }
     zone = top.zone;
     setMode(top.mode);

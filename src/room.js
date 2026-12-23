@@ -299,11 +299,15 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
     // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
-    // clock in the console menu, or a click.
-    let lastTv = null;
+    // clock, a click, or the start screen sliding away once you are nearly in front.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastTv = null, near = 0;
     anim.push((t, dt, view) => {
+      near = app.focused ? near + dt : 0;
+      const to = app.focused ? +(still || near > 0.7) : 0;
+      app.open = still ? to : THREE.MathUtils.clamp(app.open + Math.sign(to - app.open) * dt / 0.6, 0, 1);
       if (!view.sees(mesh) && !app.focused) return;
-      const k = `${app.mode}${app.focused}${app.mode === 'console' ? baTime() : ''}`;
+      const k = `${app.mode}${app.open}${baTime()}`;
       if (k !== lastTv) { lastTv = k; ui.redraw(t); }
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };

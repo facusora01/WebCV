@@ -41,7 +41,7 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | Console menu with the hobby projects (`free` only, never client or professional work) |
+| Desk | TV | From afar, a start screen: sunset over the pampas and the time. Up close it slides away and leaves the hobby projects (`free` only, never client or professional work), each with its own drawn cover |
 | Desk | Purple DualSense on the PC tower | The same menu, with the controller in your hands |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email and GitHub |
