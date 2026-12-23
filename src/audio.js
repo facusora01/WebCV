@@ -172,6 +172,35 @@ export function createAudio() {
     }
   }
 
+  // the Agropampa cow: "mmmooouh", a deep voice through a mouth that opens and closes.
+  // Each one a little higher or lower, like in Minecraft
+  function moo() {
+    const t = ensure(), k = 0.88 + Math.random() * 0.26, dur = 1.35 / k;
+    const curve = (param, points) => { param.setValueAtTime(points[0][1], t); for (const [at, v] of points.slice(1)) param.linearRampToValueAtTime(v, t + at * dur); };
+    const voice = ctx.createGain(), out = ctx.createGain();
+    for (const [mult, amp] of [[1, 0.6], [1.006, 0.4]]) {
+      const o = ctx.createOscillator(), a = ctx.createGain();
+      o.type = 'sawtooth'; a.gain.value = amp;
+      curve(o.frequency, [[0, 105], [0.25, 150], [0.6, 146], [0.85, 122], [1, 92]].map(([at, f]) => [at, f * k * mult]));
+      o.connect(a).connect(voice);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    const air = ctx.createBufferSource(), airy = ctx.createGain();
+    air.buffer = noise; air.loop = true; airy.gain.value = 0.12;
+    air.connect(airy).connect(voice);
+    air.start(t); air.stop(t + dur + 0.05);
+    // the mouth: three resonances, low while it is shut
+    for (const [shut, open, q, amp] of [[230, 430, 4, 1], [620, 880, 6, 0.55], [2100, 2400, 7, 0.1]]) {
+      const f = ctx.createBiquadFilter(), a = ctx.createGain();
+      f.type = 'bandpass'; f.Q.value = q;
+      curve(f.frequency, [[0, shut], [0.15, shut], [0.4, open], [0.7, open * 0.95], [1, shut * 1.1]]);
+      curve(a.gain, [[0, amp * 0.4], [0.15, amp * 0.5], [0.4, amp], [1, amp * 0.5]]);
+      voice.connect(f).connect(a).connect(out);
+    }
+    curve(out.gain, [[0, 0], [0.08, 0.35], [0.35, 0.6], [0.7, 0.5], [1, 0]]);
+    out.connect(master);
+  }
+
   // Claudio: a quick rising robotic "bip-bup-biii"
   function happy() {
     const t = ensure();
@@ -298,5 +327,5 @@ export function createAudio() {
     hiss(t, 0.04, 400, 'lowpass', 0.3, master);
   }
 
-  return { set, toggle: () => set(!on), on: () => on, click, bark, happy, trill, pour, sip, slurp, burn, clink };
+  return { set, toggle: () => set(!on), on: () => on, click, bark, moo, happy, trill, pour, sip, slurp, burn, clink };
 }

@@ -1,8 +1,9 @@
 // All site copy, bilingual. The room (3D) and the classic CV both render from here.
+import auto from './auto.js';
 
 export const ui = {
   en: {
-    tagline: 'Computer Engineering student · UBA',
+    tagline: 'Software Engineering student · UBA',
     knock: 'Click the handle to come in',
     knockTouch: 'Tap the handle to come in',
     hint: 'Drag to look around · click around to explore',
@@ -44,7 +45,7 @@ export const ui = {
     walletHintTouch: 'Tap a card to read it · tap outside to close',
     id: {
       header: 'DEVELOPER ID', surname: 'Surname', name: 'Name', role: 'Occupation',
-      roleValue: 'CS student · developer', nat: 'Nationality', natValue: 'Argentine',
+      roleValue: 'Software Engineering student', nat: 'Nationality', natValue: 'Argentine',
       uni: 'University', base: 'Based in', baseValue: 'Buenos Aires, AR', pets: 'Pets', petsValue: '2 dogs'
     }
   },
@@ -99,7 +100,7 @@ export const ui = {
 
 export const about = {
   en: [
-    'I’m Facundo, a Computer Engineering student at UBA. I like software that keeps working when nobody is watching: bots that send messages on time, screens that update themselves, servers that recover alone.',
+    'I’m Facundo, a Software Engineering student at UBA. I like software that keeps working when nobody is watching: bots that send messages on time, screens that update themselves, servers that recover alone.',
     'Most of what I build ends up in production on a small Linux server I run myself, behind nginx and PM2. In between I train local AI models, write game mods and print things in 3D, with two dogs asleep at my feet.'
   ],
   es: [
@@ -112,7 +113,7 @@ const L = (en, es) => ({ en, es });
 
 // In the CV's order. `featured`: a card in the classic CV's carousel. `free`: made for fun,
 // listed apart under "Free time". `soon`: not open to the public yet.
-export const projects = [
+export const curated = [
   {
     id: 'modreel',
     featured: true,
@@ -427,7 +428,7 @@ export const projects = [
       'Agrega la acción “maratón de lectura”: sentado en un sillón, el personaje lee primero los libros de skill y después las recetas, come snacks solo y se toma un respiro con una revista si se aburre.'
     ),
     features: L([], []),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/ReadingMarathon' }]
   },
   {
     id: 'vhshighlighter',
@@ -455,7 +456,7 @@ export const projects = [
       'App de escritorio que convierte estadísticas de partidas de League of Legends en decisiones macro y micro.'
     ),
     features: L([], []),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/LeagueDT' }]
   },
   {
     id: 'automatch',
@@ -486,9 +487,38 @@ export const projects = [
       ['Multiple bet types with real payout odds', 'Scheduled automatic rounds', 'Web admin panel'],
       ['Múltiples tipos de apuesta con pagos reales', 'Rondas automáticas programadas', 'Panel de administración web']
     ),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/LetItRide' }]
+  },
+  {
+    id: 'smartrail',
+    dir: 'smartrail',
+    title: 'SmartRail',
+    tag: L('Networks · Simulation', 'Redes · Simulación'),
+    stack: ['JavaScript', 'GitHub Actions'],
+    summary: L(
+      'Interactive simulation of the regional network of a railway, from Retiro to Rosario: live trains, the barriers of 193 level crossings, and traffic that moves to the backup link when something fails. University project for Computer Networks.',
+      'Simulación interactiva de la red regional de un ferrocarril, de Retiro a Rosario: trenes en vivo, las barreras de 193 pasos a nivel y tráfico que pasa al enlace de respaldo cuando algo falla. Trabajo práctico de Redes.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'live', url: 'https://facusora01.github.io/SmartRail/' }, { kind: 'repo', url: 'https://github.com/facusora01/SmartRail' }]
+  },
+  {
+    id: 'nomadair',
+    dir: 'nomadair',
+    title: 'NomadAir',
+    tag: L('Full-stack · Real-time', 'Full-stack · Tiempo real'),
+    stack: ['Elixir', 'WebSocket', 'React', 'Docker'],
+    summary: L(
+      'Flight seat booking in real time: two people can never take the same seat, and everyone looking at a flight sees each change at once. Final project for a university programming course.',
+      'Reserva de asientos de vuelos en tiempo real: dos personas nunca pueden quedarse con el mismo asiento, y todos los que miran un vuelo ven cada cambio al instante. Trabajo final de Taller de Programación.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/TALLER-TP-FINAL' }]
   }
 ];
+
+// New public repos join on their own, last (see tools/repos.js).
+export const projects = [...curated, ...auto];
 
 export const experience = [
   {
@@ -560,7 +590,7 @@ export const cards = [
 ];
 
 export const education = {
-  title: L('Computer Engineering · in progress', 'Ingeniería en Informática · en curso'),
+  title: L('Software Engineering · in progress', 'Ingeniería en Informática · en curso'),
   place: L('Universidad de Buenos Aires (UBA) · Faculty of Engineering', 'Universidad de Buenos Aires (UBA) · Facultad de Ingeniería'),
   date: L('2021 — present', '2021 — actualidad')
 };
@@ -578,7 +608,7 @@ export const hotspots = {
   nightstand: { label: L('Nightstand', 'Mesa de luz') },
   monitor:  { zone: 'desk', label: L('Terminal', 'Terminal') },
   monitor2: { zone: 'desk', label: L('Computer', 'Computadora') },
-  tv:       { zone: 'desk', label: L('modreel', 'modreel') },
+  tv:       { zone: 'desk', label: L('Hobby projects', 'Proyectos por hobby') },
   phone:    { zone: 'desk', label: L('Contact', 'Contacto') },
   ps5:      { zone: 'desk', label: L('Games', 'Juegos') },
   creeper:  { zone: 'desk', label: L('Mods', 'Mods') },
@@ -641,9 +671,9 @@ export const motibotPhrases = [
 // Text drawn inside the 3D scene (screens, cards, the notebook).
 export const screenText = {
   en: {
-    aboutFilm: 'Filmed with modreel', film: 'Back to the film', back: 'Back',
+    back: 'Back',
     private: 'Private project', soon: 'Coming soon', visit: 'Visit site ↗', repo: 'Source ↗',
-    games: 'Games', mods: 'Mods', queue: 'PRINT QUEUE',
+    games: 'Hobby projects', mods: 'Mods', queue: 'PRINT QUEUE',
     serverHint: 'click a process to see what it is',
     contactLead: 'Open to internships, freelance work and interesting problems.',
     aboutTitle: 'About me',
@@ -657,9 +687,9 @@ export const screenText = {
     cheat: ['CHEAT SHEET', ['ls', 'list'], ['cd <project>', 'go in'], ['cat README.md', 'read it'], ['cd ..', 'go back'], ['Tab', 'autocomplete'], ['help', 'every command']]
   },
   es: {
-    aboutFilm: 'Filmado con modreel', film: 'Volver al corto', back: 'Volver',
+    back: 'Volver',
     private: 'Proyecto privado', soon: 'Próximamente', visit: 'Ver sitio ↗', repo: 'Código ↗',
-    games: 'Juegos', mods: 'Mods', queue: 'COLA DE IMPRESIÓN',
+    games: 'Proyectos por hobby', mods: 'Mods', queue: 'COLA DE IMPRESIÓN',
     serverHint: 'hacé click en un proceso para ver qué es',
     contactLead: 'Abierto a pasantías, trabajos freelance y problemas interesantes.',
     aboutTitle: 'Sobre mí',

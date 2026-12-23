@@ -41,13 +41,13 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | *The last lamp*, a short film made with modreel (muted, 1080p at 60 frames a second, plays only up close), with a page about modreel |
-| Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
+| Desk | TV | From afar, a start screen: sunset over the pampas and the time. Up close it slides away and leaves the hobby projects (`free` only, plus ShapeShifter; never client work), each with its real icon from `public/images/hobbies/`, or a drawing if it has none |
+| Desk | Purple DualSense on the PC tower | The same menu, with the controller in your hands |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
-| Printer table | Printer touch screen | Print queue: ShapeShifter, LetItRide |
-| Printer table | Blue printed cow | Its ear tag: Agropampa |
+| Printer table | Printer touch screen | Print queue: Showcase 3D |
+| Printer table | Block cow, in Minecraft's style (its coat is our own, painted in `room.js`) | Moos, and shows its ear tag: Agropampa, with a link to the site |
 | Room | Backpack | The notebook inside: education and experience, page by page |
 | Room | Old laptop on the shelf | The server: `pm2 list`, MotiBot, vikunja-extra, AILive and SmartHome |
 | Room | Appointa name tag | Flips over to show Appointa |
@@ -66,6 +66,12 @@ made up: no real document numbers, no real bank or government branding.
 
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
+- New public GitHub repos join on their own, once a day and on every deploy: `tools/repos.js` writes
+  them to `src/auto.js`, and they show under "More projects" and in the terminal, never in the
+  carousel or as objects. The repo's description is the text, as `English | Español`; without one it
+  does not appear. Topic `free-time` puts it under "Free time", `no-cv` hides it. If it goes private
+  it leaves. Private projects, and anything that deserves a better text, go by hand in `content.js`,
+  which wins over the automatic entry. Never commit a filled `src/auto.js`.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
 - Going into the classic CV you look down at the floor: the room slides up, the parquet comes from
   below and the sheets drop onto it. Going out, the floor sinks in one piece

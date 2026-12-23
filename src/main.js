@@ -174,7 +174,6 @@ function start() {
     if (mode === 'screen' || mode === 'terminal') {
       const app = byId[top.focus]?.app;
       if (app) app.focused = false;
-      byId.tv.app.setMode('film');
     }
     zone = top.zone;
     setMode(top.mode);
@@ -213,7 +212,7 @@ function start() {
       flyTo(p, q);
     } else if (s.kind === 'screen' || s.kind === 'tvmode' || s.kind === 'terminal') {
       const target = s.kind === 'tvmode' ? byId.tv : s;
-      if (target === byId.tv) target.app.setMode(s.kind === 'tvmode' ? s.mode : 'film');
+      if (target === byId.tv) target.app.setMode(s.kind === 'tvmode' ? s.mode : 'console');
       if (target.app) target.app.focused = true;
       push(s.kind === 'terminal' ? 'terminal' : 'screen', { focus: target.id, holding: id === 'ps5' });
       const v = screenView(target);
@@ -665,7 +664,10 @@ function start() {
     } else if (mode === 'look') {
       if (stack.at(-1).talk && hit(e, [byId.motibot.group])) activate('motibot'); else back();
     } else if (mode === 'inspect') {
-      if (hit(e, [inspectMesh])) flipInspect(); else back();
+      const h = hit(e, [inspectMesh]);
+      if (!h) back();
+      else if (insp.pages[insp.page].click(h.uv.x, h.uv.y)) audio.click();
+      else flipInspect();
     } else if (mode === 'wallet') {
       const h = hit(e, room.wallet.cards);
       if (!h) return back();

@@ -97,46 +97,140 @@ export function makeScreen(w, h, app, getLang, dpr = 2) {
 
 const openUrl = (url) => window.open(url, '_blank', 'noopener');
 
-// ---------- the TV: a short film made with modreel, a console menu, a Minecraft menu ----------
-// The film only plays (muted) while you are in front of it; from afar the TV holds its poster.
-export function tvApp({ still = false } = {}) {
-  const app = { mode: 'film', info: false, sel: 0, focused: false, poster: new Image(), video: null };
-  app.poster.src = `${import.meta.env.BASE_URL}videos/last-lamp.jpg`;
-  app.setMode = (m) => { app.mode = m; app.info = false; app.sel = 0; };
-  // called every frame: starts and stops the film (room.js puts it on the screen)
-  app.play = () => {
-    const on = app.focused && app.mode === 'film' && !app.info && !still;
-    if (on && !app.video) {
-      app.video = Object.assign(document.createElement('video'), { src: `${import.meta.env.BASE_URL}videos/last-lamp.mp4`, muted: true, loop: true, playsInline: true });
-    }
-    if (app.video && on === app.video.paused) { if (on) app.video.play().catch(() => {}); else app.video.pause(); }
-  };
+// ---------- the TV: a start screen, the hobby projects behind it, and a Minecraft menu ----------
+// Seen from the room it holds the start screen; walking up to it, the start screen slides up
+// like a phone's and leaves the menu. They are two textures, and room.js slides one over the
+// other: drawing the slide on a canvas would upload the whole screen on every frame.
+const HOBBIES = ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter', 'shapeshifter', 'letitride'];
+export function tvApp() {
+  const app = { mode: 'console', sel: 0, focused: false };
+  app.setMode = (m) => { app.mode = m; app.sel = 0; };
   app.draw = (u) => {
-    if (app.mode === 'console') return drawConsole(u, app, ['leaguedt', 'automatch', 'lootmarket', 'readingmarathon', 'vhshighlighter']);
-    if (app.mode === 'mods') return drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
-    if (app.info) return drawProjectSheet(u, P('modreel'), { bg: '#17130c', accent: '#ffcf5a', back: () => { app.info = false; }, backLabel: u.T.film });
-    const { ctx, w, h, T } = u;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-    if (app.poster.naturalWidth) drawCover(ctx, app.poster, 0, 0, w, h);
-    if (app.focused) {
-      ctx.font = `bold 22px ${SANS}`;
-      const label = `ⓘ  ${T.aboutFilm}`, bw = ctx.measureText(label).width + 40;
-      ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.roundRect(w - bw - 24, h - 62, bw, 46, 23); ctx.fill();
-      ctx.fillStyle = '#17130c'; ctx.fillText(label, w - bw - 4, h - 32);
-      u.btn(w - bw - 24, h - 62, bw, 46, () => { app.info = true; });
-    }
+    if (app.mode === 'mods') drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
+    else drawHobbies(u, app, HOBBIES);
   };
   return app;
 }
 
-// A full-screen project sheet, shared by the TV info page and the other screens.
-function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', back, backLabel, x0 = 40, top = 40, link = true }) {
+// The start screen: sunset over the pampas, with a windmill, and the time in the room.
+export function drawStart({ ctx, w, h, T }) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.8);
+  for (const [at, c] of [[0, '#221f3d'], [0.45, '#6d4a78'], [0.75, '#e98ea0'], [1, '#ffcf8a']]) sky.addColorStop(at, c);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(255,236,200,0.22)'; ctx.beginPath(); ctx.arc(700, 446, 148, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff0cf'; ctx.beginPath(); ctx.arc(700, 446, 104, 0, 7); ctx.fill();
+  const land = (color, y, ...hills) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, y);
+    for (let i = 0; i < hills.length; i += 4) ctx.quadraticCurveTo(...hills.slice(i, i + 4));
+    ctx.lineTo(w, h); ctx.fill();
+  };
+  land('#a45f7c', 462, 240, 420, 520, 458, 780, 492, w, 440);
+  land('#5b3a62', 500, 300, 520, 560, 492, 820, 462, w, 498);
+  // the windmill: a lattice tower, its wheel and its tail
+  const ink = '#1b1833', x = 872, y = 268;
+  ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x - 36, 530); ctx.moveTo(x, y); ctx.lineTo(x + 36, 530);
+  for (let k = 1; k < 5; k++) { // each brace crosses to the other leg
+    const a = k * 7.2, b = (k + 1) * 7.2, ya = y + a * 7.28, yb = y + b * 7.28;
+    ctx.moveTo(x - a, ya); ctx.lineTo(x + b, yb); ctx.moveTo(x + a, ya); ctx.lineTo(x - b, yb);
+  }
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 78, y - 22); ctx.lineTo(x + 78, y + 22); ctx.lineTo(x, y + 4); ctx.fill();
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, p = (r, d) => [x + Math.cos(a + d) * r, y + Math.sin(a + d) * r];
+    ctx.beginPath(); ctx.moveTo(...p(14, 0)); ctx.lineTo(...p(62, -0.17)); ctx.lineTo(...p(62, 0.13)); ctx.fill();
+  }
+  land(ink, 548, 260, 508, 540, 536, 800, 560, w, 516);
+  ctx.fillStyle = '#f3ead8';
+  ctx.font = `600 150px ${SERIF}`; ctx.fillText(baTime(), 52, 176);
+  ctx.font = `600 40px ${SANS}`; ctx.fillText(T.games, 60, 244);
+}
+
+// Each project's cover: its accent, its background, and its real icon (`img`, in
+// public/images/hobbies/; `fill`: cropped to fill the box) or a drawing in a 100 x 100 box.
+const COVERS = {
+  leaguedt: { accent: '#4cd9c4', bg: '#0a323c', draw: (c) => { // the app has no icon: its name, as in its title bar
+    c.font = `700 21px ${SANS}`; const w = c.measureText('League').width, x = 50 - c.measureText('LeagueDT').width / 2;
+    c.fillStyle = '#0ac8b9'; c.fillText('League', x, 57); c.fillStyle = '#c8aa6e'; c.fillText('DT', x + w, 57);
+  } },
+  automatch: { accent: '#8fd6b8', bg: '#f3ead8', img: true },
+  readingmarathon: { accent: '#ffcf8a', bg: '#26262a', img: true, fill: true },
+  vhshighlighter: { accent: '#f4b393', bg: '#2f3b42', img: true },
+  shapeshifter: { accent: '#a69cd9', bg: '#a69cd9', draw: (c) => { // a voice
+    c.strokeStyle = '#15132a'; c.lineWidth = 7; c.beginPath();
+    [14, 34, 62, 88, 50, 72, 30, 12].forEach((k, i) => { c.moveTo(11 + i * 11.2, 50 - k / 2); c.lineTo(11 + i * 11.2, 50 + k / 2); });
+    c.stroke();
+  } },
+  letitride: { accent: '#ff9d8a', bg: '#1d5a43', draw: (c) => { // a roulette wheel
+    const ring = (r, color) => { c.fillStyle = color; c.beginPath(); c.arc(50, 50, r, 0, 7); c.fill(); };
+    ring(48, '#e0b45c');
+    for (let i = 0; i < 18; i++) {
+      c.fillStyle = i ? (i % 2 ? '#c8372d' : '#1b1a22') : '#2f9e62';
+      c.beginPath(); c.moveTo(50, 50); c.arc(50, 50, 44, (i - 0.5) * Math.PI / 9, (i + 0.5) * Math.PI / 9); c.fill();
+    }
+    ring(27, '#e0b45c'); ring(24, '#6b3f22'); ring(7, '#e0b45c');
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.arc(76, 24, 5, 0, 7); c.fill();
+  } }
+};
+// loads the real icons; calls onload after each one
+export function loadCovers(onload) {
+  for (const [id, c] of Object.entries(COVERS)) if (c.img) {
+    c.img = Object.assign(new Image(), { onload, src: `${import.meta.env.BASE_URL}images/hobbies/${id}.webp` });
+  }
+}
+// fills the box (rounded) with the project's cover; the icon takes `k` of its shorter side
+function cover(ctx, id, x, y, w, h, radius, k) {
+  const c = COVERS[id], s = Math.min(w, h) * k, x1 = x + (w - s) / 2, y1 = y + (h - s) / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.clip();
+  ctx.fillStyle = c.bg; ctx.fillRect(x, y, w, h);
+  if (c.img?.naturalWidth) { if (c.fill) drawCover(ctx, c.img, x, y, w, h); else ctx.drawImage(c.img, x1, y1, s, s); }
+  if (c.draw) { ctx.translate(x1, y1); ctx.scale(s / 100, s / 100); ctx.lineCap = ctx.lineJoin = 'round'; c.draw(ctx); }
+  ctx.restore();
+}
+
+// The hobby projects like a TV's own menu: the chosen one large, all of them in a row below.
+function drawHobbies(u, app, ids) {
+  const { ctx, w, h, L, T } = u, id = ids[app.sel], p = P(id), x0 = 48;
+  ctx.fillStyle = '#15132a'; ctx.fillRect(0, 0, w, h);
+  cover(ctx, id, 648, 32, 328, 368, 22, 0.86);
+  ctx.fillStyle = '#b9b4c9'; ctx.font = `600 22px ${SANS}`; ctx.fillText(T.games, x0, 52);
+  ctx.textAlign = 'right'; ctx.fillText(baTime(), 616, 52); ctx.textAlign = 'left';
+  ctx.fillStyle = '#f3ead8'; ctx.font = `600 56px ${SERIF}`; ctx.fillText(p.title, x0, 126);
+  ctx.fillStyle = COVERS[id].accent; ctx.font = `20px ${MONO}`; ctx.fillText(p.tag[L], x0, 162);
+  ctx.fillStyle = '#e4dccb'; ctx.font = `22px ${SANS}`;
+  wrap(ctx, p.summary[L], x0, 204, 568, 30, 5);
+  let x = x0;
+  if (p.links[0]) {
+    ctx.font = `600 20px ${SANS}`;
+    const bw = ctx.measureText(T.repo).width + 40;
+    ctx.fillStyle = '#f3ead8'; ctx.beginPath(); ctx.roundRect(x, 354, bw, 46, 23); ctx.fill();
+    ctx.fillStyle = '#15132a'; ctx.fillText(T.repo, x + 20, 384);
+    u.btn(x, 354, bw, 46, () => openUrl(p.links[0].url));
+    x += bw + 16;
+  }
+  chips(ctx, p.stack, x, 362, 620 - x, { fg: '#e4dccb', bg: 'rgba(243,234,216,0.12)' });
+  const gap = 16, cw = (w - 2 * x0 - gap * (ids.length - 1)) / ids.length, ch = 100, y = 438;
+  ids.forEach((k, i) => {
+    const cx = x0 + i * (cw + gap), sel = i === app.sel;
+    cover(ctx, k, cx, y, cw, ch, 12, 0.92);
+    if (sel) { ctx.strokeStyle = '#f3ead8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(cx - 6, y - 6, cw + 12, ch + 12, 17); ctx.stroke(); }
+    ctx.fillStyle = sel ? '#f3ead8' : '#b9b4c9'; ctx.font = `600 16px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(P(k).title, cx + cw / 2, y + ch + 30); ctx.textAlign = 'left';
+    u.btn(cx - gap / 2, y - 8, cw + gap, ch + 46, () => { app.sel = i; });
+  });
+}
+
+// A full-screen project sheet, shared by the screens.
+function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', back, x0 = 40, top = 40, link = true }) {
   const { ctx, w, h, L, T } = u;
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
   let y = top;
   if (back) {
     ctx.font = `20px ${MONO}`; ctx.fillStyle = sub;
-    ctx.fillText(`← ${backLabel || T.back}`, x0, y + 16);
+    ctx.fillText(`← ${T.back}`, x0, y + 16);
     u.btn(x0 - 10, y - 10, 300, 44, back);
     y += 50;
   }
@@ -157,35 +251,6 @@ function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', 
   ctx.fillStyle = ink; ctx.font = `20px ${SANS}`;
   for (const f of p.features[L].slice(0, 3)) { if (y > h - 40) break; ctx.fillStyle = accent; ctx.fillText('›', x0, y); ctx.fillStyle = ink; y = wrap(ctx, f, x0 + 22, y, w - x0 * 2 - 22, 27, 2) + 4; }
   if (p.private || p.soon) { ctx.fillStyle = accent; ctx.font = `20px ${MONO}`; ctx.fillText(p.soon ? `⏳ ${T.soon}` : `🔒 ${T.private}`, x0, Math.min(y + 10, h - 30)); }
-}
-
-function drawConsole(u, app, ids) {
-  const { ctx, w, h, L, T } = u;
-  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(1, '#251247');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#c9d6ff'; ctx.font = `20px ${SANS}`; ctx.fillText(T.games, 40, 44);
-  ctx.textAlign = 'right'; ctx.fillText(baTime(), w - 40, 44); ctx.textAlign = 'left';
-  const colors = ['#2c6be0', '#e0532c', '#7a3ee0', '#2ca86b', '#c2366f'];
-  ids.forEach((id, i) => {
-    const sel = i === app.sel, s = sel ? 132 : 104, x = 40 + i * 150, y = sel ? 66 : 80;
-    ctx.fillStyle = colors[i]; ctx.beginPath(); ctx.roundRect(x, y, s, s, 14); ctx.fill();
-    if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, s + 8, s + 8, 16); ctx.stroke(); }
-    ctx.fillStyle = '#fff'; ctx.font = `bold ${sel ? 40 : 32}px ${SANS}`;
-    ctx.fillText(P(id).title.slice(0, 2).toUpperCase(), x + 18, y + s - 22);
-    u.btn(x, y, s, s, () => { app.sel = i; });
-  });
-  const p = P(ids[app.sel]);
-  let y = 260;
-  ctx.fillStyle = '#fff'; ctx.font = `600 46px ${SANS}`; ctx.fillText(p.title, 40, y); y += 34;
-  ctx.fillStyle = '#9fb3ff'; ctx.font = `18px ${MONO}`; ctx.fillText(p.tag[L].toUpperCase(), 40, y); y += 38;
-  ctx.fillStyle = '#d8def5'; ctx.font = `22px ${SANS}`;
-  y = wrap(ctx, p.summary[L], 40, y, w - 80, 30, 4) + 4;
-  chips(ctx, p.stack, 40, y, w - 300, { fg: '#fff', bg: 'rgba(255,255,255,0.14)' });
-  if (p.links[0]) {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(w - 230, h - 76, 190, 48, 24); ctx.fill();
-    ctx.fillStyle = '#0b1a3a'; ctx.font = `bold 20px ${SANS}`; ctx.fillText(`▶ ${T.repo}`, w - 205, h - 45);
-    u.btn(w - 230, h - 76, 190, 48, () => openUrl(p.links[0].url));
-  }
 }
 
 function drawMods(u, app, ids) {
@@ -377,7 +442,7 @@ export function phoneApp(avatar) {
 // ---------- the printer's touch screen: the print queue ----------
 export function printerApp() {
   const app = { sel: 0 };
-  const ids = ['shapeshifter', 'letitride', 'showcase3d'];
+  const ids = ['showcase3d'];
   app.draw = (u) => {
     const { ctx, w, h, L, T } = u;
     ctx.fillStyle = '#151820'; ctx.fillRect(0, 0, w, h);
@@ -413,7 +478,11 @@ export function pageCanvas(w, h, draw, getLang) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const page = { tex, redraw() { const L = getLang(); ctx.setTransform(PAGE_DPR, 0, 0, PAGE_DPR, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h, L, screenText[L]); tex.needsUpdate = true; } };
+  const hits = [];
+  // btn: a link on the page, for the inspect view; anywhere else a click turns the page over
+  const btn = (x, y, bw, bh, fn) => hits.push({ x, y, bw, bh, fn });
+  const click = (u, v) => { const b = hits.find((b) => u * w >= b.x && u * w <= b.x + b.bw && (1 - v) * h >= b.y && (1 - v) * h <= b.y + b.bh); b?.fn(); return !!b; };
+  const page = { tex, click, redraw() { const L = getLang(); hits.length = 0; ctx.setTransform(PAGE_DPR, 0, 0, PAGE_DPR, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h, L, screenText[L], btn); tex.needsUpdate = true; } };
   page.redraw();
   return page;
 }
@@ -471,27 +540,44 @@ export function stickerBack(ctx, w, h, L, T) {
   chips(ctx, p.stack, 24, y, w - 48, { fg: '#2b3fb8', bg: 'rgba(43,63,184,0.1)', font: `15px ${MONO}`, h: 26 });
 }
 
+const BULL = 'M312,262C332,300 400,334 482,340C552,296 718,296 790,340C872,334 940,300 958,246C962,300 950,360 900,388L860,394C856,430 856,470 856,506Q856,522 840,522L738,522L738,612Q738,626 726,634L636,690L546,634Q534,626 534,612L534,522L428,522Q412,522 412,506C412,470 412,430 408,394L368,388C318,360 306,300 312,262Z'; // Agropampa's logo
+// moulded plastic, like a real one: a neck with the pin, sloping shoulders and a raised rim
 const tagShape = (ctx, w, h) => {
-  ctx.fillStyle = '#f2c230';
-  ctx.beginPath(); ctx.roundRect(0, 30, w, h - 30, 40); ctx.fill();
-  ctx.beginPath(); ctx.arc(w / 2, 40, 34, 0, 7); ctx.fill();
-  ctx.fillStyle = '#c9a020'; ctx.beginPath(); ctx.arc(w / 2, 40, 14, 0, 7); ctx.fill();
+  const outline = (m) => {
+    ctx.beginPath(); ctx.moveTo(w / 2 - 62 + m, m + 26); ctx.arcTo(w / 2 - 62 + m, m, w / 2, m, 26); ctx.arcTo(w / 2 + 62 - m, m, w / 2 + 62 - m, 60, 26);
+    ctx.bezierCurveTo(w / 2 + 62 - m, 112 + m, w - m, 88 + m, w - m, 150); ctx.lineTo(w - m, h - 34); ctx.arcTo(w - m, h - m, w / 2, h - m, 34);
+    ctx.arcTo(m, h - m, m, h - 80, 34); ctx.lineTo(m, 150); ctx.bezierCurveTo(m, 88 + m, w / 2 - 62 + m, 112 + m, w / 2 - 62 + m, 60); ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ffd53d'); g.addColorStop(0.55, '#f7c21c'); g.addColorStop(1, '#e5a90f');
+  outline(1); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 3; outline(13); ctx.strokeStyle = 'rgba(120,80,0,0.35)'; ctx.stroke();
+  outline(16); ctx.strokeStyle = 'rgba(255,240,170,0.7)'; ctx.stroke();
+  for (const [r, c] of [[27, 'rgba(120,80,0,0.35)'], [25, '#ffdb55'], [13, '#8d6a10'], [10, '#d9dce0'], [4, '#7d828a']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(w / 2, 52, r, 0, 7); ctx.fill(); }
 };
-export function earTag(ctx, w, h, L, T) {
+const tagLink = (ctx, w, h, T, btn) => {
+  const url = P('agropampa').links[0].url, bw = 250, x = (w - bw) / 2, y = h - 88;
+  ctx.fillStyle = '#1a1614'; ctx.beginPath(); ctx.roundRect(x, y, bw, 54, 27); ctx.fill();
+  ctx.fillStyle = '#ffd53d'; ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'center'; ctx.fillText(T.visit, w / 2, y + 35); ctx.textAlign = 'left';
+  btn(x - 10, y - 10, bw + 20, 74, () => openUrl(url));
+};
+export function earTag(ctx, w, h, L, T, btn) {
   tagShape(ctx, w, h);
-  ctx.fillStyle = '#1a1a1a'; ctx.textAlign = 'center';
-  ctx.font = `bold 44px ${MONO}`; ctx.fillText('AR 0042', w / 2, 140);
-  ctx.font = `600 34px ${SANS}`; ctx.fillText('Agropampa', w / 2, 200);
+  ctx.save(); ctx.translate(w / 2 - 635 * 0.2, 88); ctx.scale(0.2, 0.2);
+  ctx.fillStyle = '#1a1614'; ctx.fill(new Path2D(BULL)); ctx.restore();
+  ctx.fillStyle = '#1a1614'; ctx.textAlign = 'center';
+  ctx.font = `600 40px ${SERIF}`; ctx.fillText('Agropampa', w / 2, 278);
+  ctx.font = `800 108px ${SANS}`; ctx.fillText('0042', w / 2, 382);
   ctx.textAlign = 'left';
+  tagLink(ctx, w, h, T, btn);
 }
-export function earTagBack(ctx, w, h, L, T) {
+export function earTagBack(ctx, w, h, L, T, btn) {
   const p = P('agropampa');
   tagShape(ctx, w, h);
-  ctx.fillStyle = '#1a1a1a'; ctx.font = `bold 24px ${SANS}`; ctx.fillText('Agropampa', 34, 112);
-  ctx.font = `18px ${SANS}`;
-  let y = wrap(ctx, p.summary[L], 34, 146, w - 68, 25, 7) + 6;
-  ctx.font = `16px ${MONO}`; y = wrap(ctx, p.stack.join(' · '), 34, y, w - 68, 22, 2);
-  ctx.font = `bold 16px ${MONO}`; ctx.fillText(p.links[0].url.replace('https://', ''), 34, y + 12);
+  ctx.fillStyle = '#1a1614'; ctx.font = `600 36px ${SERIF}`; ctx.fillText(p.title, 38, 168);
+  ctx.font = `500 21px ${SANS}`;
+  const y = wrap(ctx, p.summary[L], 38, 204, w - 76, 27, 6) + 8;
+  ctx.font = `16px ${MONO}`; wrap(ctx, p.stack.join(' · '), 38, y, w - 76, 22, 2);
+  tagLink(ctx, w, h, T, btn);
 }
 
 // the round gold tag on a dog's collar: name and job on the front, a note on the back

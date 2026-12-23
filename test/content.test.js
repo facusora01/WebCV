@@ -7,7 +7,7 @@ import { cvHtml, colours, tagsOf, paginate, esc } from '../src/cv.js';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('projects not ready to be shown appear nowhere on the site', () => {
-  const site = ['src/content.js', 'src/screens.js', 'src/room.js', 'src/main.js', 'src/terminal.js', 'src/cv.js', 'index.html'].map(read).join('\n');
+  const site = ['src/content.js', 'src/auto.js', 'src/screens.js', 'src/room.js', 'src/main.js', 'src/terminal.js', 'src/cv.js', 'index.html'].map(read).join('\n');
   assert.doesNotMatch(site, /agroscanner|farmac[eé]utic|martina-respaldos/i);
 });
 
@@ -20,13 +20,12 @@ test('every project is complete in both languages, with unique id and folder', (
   }
 });
 
-test('the film on the TV is Full HD, at 30 frames a second or more', () => {
-  // an mp4's video track: its clock (mdhd) and how long each frame lasts (stts)
-  const mp4 = readFileSync(new URL('../public/videos/last-lamp.mp4', import.meta.url));
-  const clock = mp4.readUInt32BE(mp4.indexOf('mdhd') + 16), frame = mp4.readUInt32BE(mp4.indexOf('stts') + 16);
-  assert.ok(clock / frame >= 30, `${clock / frame} fps`);
-  // and its picture's height (avc1)
-  assert.ok(mp4.readUInt16BE(mp4.indexOf('avc1', mp4.indexOf('stsd')) + 30) >= 1080);
+// ShapeShifter is there because Facundo asked for it, though the CV has it as work
+test('the TV lists only hobby projects', () => {
+  const tv = read('src/screens.js').match(/const HOBBIES[\s\S]*?\n}/)[0];
+  const ids = [...tv.matchAll(/\[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]));
+  assert.ok(ids.length > 5);
+  for (const id of ids) assert.ok(id === 'shapeshifter' || projects.find((p) => p.id === id).free, id);
 });
 
 test('both languages have the same interface strings', () => {

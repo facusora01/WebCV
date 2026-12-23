@@ -6,6 +6,9 @@ on:
     branches: [main, staging]
   pull_request:
   workflow_dispatch:
+  # once a day, so new public repos reach the CV on their own (tools/repos.js)
+  schedule:
+    - cron: '17 9 * * *'
 
 permissions:
   contents: read
@@ -20,6 +23,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run repos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm test
       - run: npm run build
       - if: github.ref == 'refs/heads/main'
@@ -34,6 +40,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      actions: write
     concurrency:
       group: pages
       cancel-in-progress: true
@@ -44,3 +51,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
+      # GitHub turns schedules off after 60 days without commits; this restarts the count
+      - if: github.event_name == 'schedule'
+        run: gh workflow enable deploy.yml --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}

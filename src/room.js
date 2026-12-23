@@ -12,7 +12,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { screenText, cards as CARDS } from './content.js';
 import {
-  makeScreen, tvApp, browserApp, serverApp, phoneApp, printerApp, pageCanvas, CARD_THEMES,
+  makeScreen, tvApp, drawStart, loadCovers, browserApp, serverApp, phoneApp, printerApp, pageCanvas, CARD_THEMES,
   skillBack, skillList, idBack, stickerBack, earTag, earTagBack, notebookPages, drawCover, baTime, baNight, dogTag, dogTagBack
 } from './screens.js';
 
@@ -281,7 +281,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     hotspots.phone = { kind: 'screen', group: g, anchor: [0, 0.08, 0], mesh, size: [0.09, 0.17] };
   }
 
-  // purple DualSense on top of the PC tower: turns the TV into a console
+  // purple DualSense on top of the PC tower: picks up the controller for the TV's console menu
   {
     const g = group(desk, [0.38, 0.452, 0.2], 'ps5', Math.PI / 2);
     loadModel('ps5', g, { size: 0.16, axis: 'x', rotX: -Math.PI / 2, tint: '#a58cff' });
@@ -295,27 +295,40 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     box(mount, [0.04, 0.04, 0.24], [0, 0, 0.12], C.graphite);
     const g = group(root, [-1.3, 1.88, R.z0 + 0.3], 'tv', 0.5);
     box(g, [0.96, 0.57, 0.05], [0, 0, 0], C.black);
-    const app = tvApp({ still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const app = tvApp();
     const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
-    app.poster.onload = () => ui.redraw();
-    // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
-    // clock in the console menu, a click, or the info button that comes with focusing. The
-    // film's 60 frames a second go straight to the graphics card instead, on a plane just in
-    // front: its picture without its black bars (an eighth of its height each), so the button stays in view.
-    let lastTv = null, film = null;
+    loadCovers(() => ui.redraw());
+    // The start screen is a plane of its own over the menu. It slides up on a spring by
+    // showing less and less of its texture, while the menu comes forward out of the dark:
+    // all of it on the graphics card, with nothing redrawn.
+    const start = screen(1024, 600, { draw: drawStart }, 1.5);
+    const front = screenPlane(g, 0.92, 0.53, start, [0, 0, 0.0265], 0.85);
+    front.raycast = () => {};
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let up = 0, speed = 0, near = 0;
+    const slide = () => {
+      front.visible = up < 1;
+      front.scale.y = Math.max(1 - up, 0.001); front.position.y = 0.53 * up / 2;
+      start.tex.repeat.y = 1 - up;
+      const k = 0.92 + 0.08 * up;
+      ui.tex.repeat.set(k, k); ui.tex.offset.set((1 - k) / 2, (1 - k) / 2);
+      mesh.material.color.setScalar(0.85 * (0.3 + 0.7 * up));
+    };
+    slide();
+    let mode = app.mode, minute = baTime();
     anim.push((t, dt, view) => {
-      app.play();
-      if (app.video && !film) {
-        const tex = new THREE.VideoTexture(app.video);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.repeat.set(0.96, 536 / 720); tex.offset.set(0.02, 92 / 720);
-        film = screenPlane(g, 0.92, 0.53 * 536 / 720, { tex }, [0, 0, 0.0265], 0.85);
+      near = app.focused ? near + dt : 0;
+      const to = app.focused && (still || near > 0.65) ? 1 : 0; // it starts just before you arrive
+      if (up !== to) {
+        speed += ((to - up) * 49 - 14 * speed) * dt; up += speed * dt;
+        if (still || Math.abs(to - up) < 0.001) { up = to; speed = 0; }
+        slide();
       }
-      if (film) film.visible = app.mode === 'film' && !app.info && app.video.readyState >= 2;
       if (!view.sees(mesh) && !app.focused) return;
-      const k = `${app.mode}${app.info}${app.focused}${app.mode === 'console' ? baTime() : ''}`;
-      if (k !== lastTv) { lastTv = k; ui.redraw(t); }
+      const m = baTime();
+      if (m !== minute) { minute = m; start.redraw(); ui.redraw(); } else if (app.mode !== mode) ui.redraw();
+      mode = app.mode;
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };
 
@@ -368,7 +381,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     put(f, new THREE.PlaneGeometry(0.085, 0.112), paperMat(pic.tex), [0, 0.065, 0.0071], [-0.15, 0, 0]);
   }
 
-  const wallet = buildWallet(table, [0.2, 0.77, -0.12], page, avatar, anim);
+  const wallet = buildWallet(table, [0.225, 0.77, -0.12], page, avatar, anim);
   hotspots.wallet = { kind: 'wallet', group: wallet.group, anchor: [0, 0.07, 0] };
 
   // 3D printer (Creality bed-slinger): its touch screen holds the print queue
@@ -388,18 +401,9 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
   lay([[-0.265, 0.84, 0.04], [-0.28, 0.93, 0.12], [-0.2, 0.95, 0.19], [-0.17, 1.025, 0.195]], 0.0045,
     M('#ffffff', { transparent: true, opacity: 0.45, roughness: 0.3 }));
 
-  // blue 3D-printed cow: Agropampa, with its ear tag
-  {
-    const g = group(table, [0.2, 0.77, 0.12], 'cow', 2.2);
-    const blue = M(C.blue, { roughness: 0.5 });
-    box(g, [0.1, 0.05, 0.05], [0, 0.06, 0], blue);
-    box(g, [0.04, 0.04, 0.035], [0.065, 0.075, 0], blue);
-    for (const x of [-0.035, 0.035]) for (const z of [-0.017, 0.017]) box(g, [0.014, 0.035, 0.014], [x, 0.018, z], blue);
-    for (const z of [-0.015, 0.015]) box(g, [0.006, 0.012, 0.006], [0.07, 0.1, z], blue);
-    const tag = box(g, [0.004, 0.016, 0.014], [0.07, 0.085, 0.026], '#f2c230');
-    tag.userData.keep = true; // the inspect view flies from it
-    hotspots.cow = { kind: 'inspect', group: g, anchor: [0, 0.16, 0], from: tag, aspect: 0.8, pages: [page(400, 500, earTag), page(400, 500, earTagBack)] };
-  }
+  // block cow, facing whoever walks up to the table: Agropampa, with its ear tag
+  hotspots.cow = buildCow(group(table, [0.215, 0.77, 0.12], 'cow', -0.5));
+  Object.assign(hotspots.cow, { aspect: 0.8, pages: [page(400, 500, earTag), page(400, 500, earTagBack)] });
 
   // yellow backpack on the floor at the end of the table: the notebook inside holds the experience
   {
@@ -716,6 +720,72 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
 // ---------- static geometry merge: hundreds of boxes → one draw call per material ----------
 // inside = true merges within a (dynamic) hotspot group, in that group's own space;
 // screens and anything flagged dynamic keep their own mesh.
+// ---------- the Agropampa cow: Minecraft's proportions, its coat painted here pixel by pixel ----------
+// Sizes in pixels, 24 to the cow's height. The coat is a function of where each pixel is on
+// the cow, so the patches wrap around its edges; all the faces share one texture.
+// Dark brown with light grey patches, a white muzzle, pink ears and black hooves, like the game's.
+// The colours are bluer than they look: the room's warm light turns them back.
+const COW_FACE = ['bbggggbb', 'bbbggdbb', 'ddbggbdd', 'kwbdgbwk', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb'];
+const COW_SNOUT = ['wwwwww', 'wknnkw', 'dnccnd'];
+const COW_INK = { b: [49, 43, 40], g: [154, 162, 177], d: [112, 117, 128], w: [222, 229, 240], k: [10, 9, 10], n: [98, 100, 106], c: [62, 62, 66], h: [22, 20, 21], p: [206, 134, 138], q: [146, 98, 100] };
+const COW_PATCHES = [ // x, y, z and the radius along each
+  [4, 22, 1, 3.6, 2, 4.6], [0, 22, -1.5, 3.4, 2, 3.4], [-7.5, 22, 1, 2.6, 2.6, 5.5], // along the back
+  [3.5, 20, 6, 2.6, 3.2, 2], [0.5, 16.5, 6, 3, 3.4, 2], [-2.5, 14, 6, 2.6, 2, 2], [-8, 19, 6, 2.4, 3.6, 2], // one side
+  [5, 19, -6, 3, 3.4, 2], [2, 15.5, -6, 2.8, 2.6, 2], [-5, 18, -6, 2.8, 3.4, 2], // the other
+  [9, 14, 3, 1.5, 3, 2.6], [8, 8, 4.5, 1.4, 3, 1.6], [-6.5, 5, 6, 1.6, 2.4, 1.6], [7, 4.5, -6, 1.6, 2.6, 1.6], [8, 9, -3.5, 1.4, 2.6, 1.2] // chest and legs
+];
+function buildCow(g) {
+  const PX = 0.0062, ATLAS = 128;
+  const at = { x: 0, y: 0, row: 0 }, jobs = [];
+  const noise = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5; return n - Math.floor(n); };
+  const patched = (x, y, z) => { // light in the middle, darker and a little ragged at the edge
+    const d = Math.min(...COW_PATCHES.map(([a, b, c, rx, ry, rz]) => Math.hypot((x - a) / rx, (y - b) / ry, (z - c) / rz))) + noise(x, y, z) * 0.22 - 0.11;
+    return d < 0.8 ? 'g' : d < 1 ? 'd' : 'b';
+  };
+  const parts = [
+    [[18, 10, 12], [0, 17, 0], patched],
+    [[6, 8, 8], [11, 20, 0], (x, y, z) => {
+      if (x > 13.9) return COW_FACE[Math.floor(24 - y)][Math.floor(z + 4)];
+      if (Math.abs(z) > 3.9 && x > 9 && x < 12 && y > 19 && y < 22 && x + y < 32.6) return x + y > 31 ? 'q' : 'p'; // ears
+      return y > 23.9 && Math.abs(z) < 2.1 && x > 9 ? (Math.abs(z) > 1 && x < 12 ? 'd' : 'g') : 'b';
+    }],
+    [[1, 3, 6], [14.5, 17.5, 0], (x, y, z) => (x > 14.9 ? COW_SNOUT[Math.floor(19 - y)][Math.floor(z + 3)] : 'd')],
+    ...[-4.5, 4.5].map((z) => [[1, 3, 1], [11.5, 23.5, z], (x, y) => (y > 24 ? 'n' : 'c')]),
+    ...[[-7, -4], [-7, 4], [6, -4], [6, 4]].map(([x, z]) => [[4, 12, 4], [x, 6, z], (a, y, b) => (y < 1 ? 'h' : patched(a, y, b))]),
+    [[6, 1, 4], [-4, 11.5, 0], () => 'p']
+  ];
+  for (const [size, pos, ink] of parts) {
+    const geo = new THREE.BoxGeometry(...size).translate(...pos), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let f = 0; f < 24; f += 4) { // a face's corners: top left, top right, bottom left, bottom right
+      const [a, b, c] = [f, f + 1, f + 2].map((i) => new THREE.Vector3().fromBufferAttribute(p, i));
+      const right = b.sub(a), down = c.sub(a), w = right.length(), h = down.length();
+      if (at.x + w > ATLAS) { at.x = 0; at.y += at.row; at.row = 0; }
+      jobs.push({ a, right, down, w, h, ink, x: at.x, y: at.y });
+      [[0, 0], [w, 0], [0, h], [w, h]].forEach(([u, v], i) => uv.setXY(f + i, (at.x + u) / ATLAS, 1 - (at.y + v) / ATLAS));
+      at.x += w; at.row = Math.max(at.row, h);
+    }
+    geo.scale(PX, PX, PX);
+    jobs.at(-1).geo = geo;
+  }
+  const coat = canvasTex(ATLAS, ATLAS, (ctx) => {
+    ctx.fillStyle = '#312b28'; ctx.fillRect(0, 0, ATLAS, ATLAS);
+    const q = new THREE.Vector3();
+    for (const { a, right, down, w, h, ink, x, y } of jobs) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
+      q.copy(a).addScaledVector(right, (i + 0.5) / w).addScaledVector(down, (j + 0.5) / h);
+      const shade = 0.86 + 0.1 * noise(x + i, y + j, 0) + 0.14 * noise(Math.floor(q.x / 3), Math.floor(q.y / 2), Math.floor(q.z / 3)); // in blotches, and pixel by pixel
+      ctx.fillStyle = `rgb(${COW_INK[ink(q.x, q.y, q.z)].map((v) => Math.min(255, Math.round(v * shade)))})`;
+      ctx.fillRect(x + i, y + j, 1, 1);
+    }
+  });
+  coat.tex.magFilter = THREE.NearestFilter;
+  const mat = paperMat(coat.tex);
+  for (const { geo } of jobs) if (geo) put(g, geo, mat, [0, 0, 0]);
+  // a yellow tag on each ear, so one shows from either side; the inspect view flies from the near one
+  const [tag] = [1, -1].map((side) => box(g, [2 * PX, 2.6 * PX, 0.5 * PX], [10 * PX, 18.8 * PX, side * 4.3 * PX], '#f2c230'));
+  tag.userData.keep = true;
+  return { kind: 'inspect', group: g, anchor: [0, 0.19, 0], from: tag, sound: 'moo' };
+}
+
 function mergeStatic(root, inside = false) {
   root.updateMatrixWorld(true);
   const toLocal = inside ? root.matrixWorld.clone().invert() : new THREE.Matrix4();
@@ -1149,7 +1219,7 @@ const skillFront = (c) => (ctx, w, h, L) => {
 };
 
 const ID_FIELDS = {
-  en: ['DEVELOPER ID', ['SURNAME', 'SORASIO'], ['NAME', 'FACUNDO'], ['UNIVERSITY', 'FIUBA'], ['ROLE', 'CS STUDENT · DEV']],
+  en: ['DEVELOPER ID', ['SURNAME', 'SORASIO'], ['NAME', 'FACUNDO'], ['UNIVERSITY', 'FIUBA'], ['ROLE', 'SWE STUDENT · DEV']],
   es: ['CREDENCIAL DEV', ['APELLIDO', 'SORASIO'], ['NOMBRE', 'FACUNDO'], ['UNIVERSIDAD', 'FIUBA'], ['ROL', 'ESTUDIANTE · DEV']]
 };
 const idFrontDraw = (avatar) => (ctx, w, h, L) => {
