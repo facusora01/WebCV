@@ -2,6 +2,7 @@
 // PDF and printable as one. It looks like sheets torn from the backpack's notebook, laid on
 // the parquet one below the other.
 import { ui, about, projects, experience, cards, education, contact } from './content.js';
+import { notepad } from './notepad.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -69,7 +70,7 @@ export function cvHtml(lang, base = './') {
     <h2 id="cv-work">${h.projects}</h2>
       <div class="cv-work">
         <button type="button" data-step="-1" aria-label="${s.prev}">${pen('')}</button>
-        <ul class="cv-cards" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}<li class="cv-flap" aria-hidden="true"><i></i></li></ul>
+        <ul class="cv-cards" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}<li class="cv-air" aria-hidden="true"><canvas></canvas></li></ul>
         <button type="button" data-step="1" aria-label="${s.next}">${pen('')}</button>
         <p class="cv-count" aria-hidden="true"></p>
       </div>
@@ -117,78 +118,17 @@ export function layOut(body) {
   }));
 }
 
-// The paper of a w x h page bound along its top edge, `p` of the way (0 to 1) through being
-// turned. Its bottom right corner is carried up and over: the crease is the line halfway
-// between where the corner was and where it is now, and what lies past the crease shows its
-// back, mirrored across it. The corner's path never pulls on the binding. For the last
-// stretch the page, already lying above the pad, drops behind it.
-export function fold(w, h, p) {
-  const u = Math.min(1, Math.max(0.001, p / 0.76)), behind = Math.max(0, (p - 0.76) / 0.24);
-  const dx = 2.4 * h * Math.min(1, w / h) * u * (1 - u), dy = 2 * h * u;
-  const len = Math.hypot(dx, dy), nx = dx / len, ny = dy / len; // across the crease, towards the corner
-  const at = w * nx + h * ny - len / 2; // where the crease is, along that direction
-  const cut = (side) => {
-    const box = [[0, 0], [w, 0], [w, h], [0, h]], out = [];
-    box.forEach((a, i) => {
-      const b = box[(i + 1) % 4], da = side * (a[0] * nx + a[1] * ny - at), db = side * (b[0] * nx + b[1] * ny - at);
-      if (da >= 0) out.push(a);
-      if (da * db < 0) out.push([0, 1].map((k) => a[k] + (b[k] - a[k]) * da / (da - db)));
-    });
-    return out;
-  };
-  const flat = Math.cos(behind * Math.PI / 2);
-  return {
-    front: cut(-1), back: cut(1),
-    matrix: [1 - 2 * nx * nx, -2 * nx * ny * flat, -2 * nx * ny, (1 - 2 * ny * ny) * flat, 2 * at * nx, 2 * at * ny * flat],
-    angle: Math.atan2(nx, -ny), crease: at - (w * nx + h * ny) / 2 // for the gradient that rounds the fold
-  };
-}
-
-// The main projects are a notepad bound at the top. Next turns the page up and over the
-// binding; previous brings it back from behind. With reduced motion the pages just change.
-const TURN = 1150;
+// The main projects are a notepad (see notepad.js). With reduced motion the pages just change.
 export function wireCarousel(root) {
   const work = root.querySelector('.cv-work'), pages = [...work.querySelectorAll('.cv-card')];
-  const flap = work.querySelector('.cv-flap'), paper = flap.firstChild;
   const arrows = [...work.querySelectorAll('[data-step]')];
+  const pad = notepad(pages, work.querySelector('.cv-air canvas'));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const px = (n) => `${n.toFixed(1)}px`, polygon = (pts) => `polygon(${pts.map((q) => q.map(px).join(' ')).join(',')})`;
-  let at = 0, frame = 0, turning = null;
-  const settle = () => {
-    cancelAnimationFrame(frame);
-    if (turning) { turning.classList.remove('turning'); turning.style.clipPath = ''; turning = null; }
-    flap.classList.remove('turning');
-    pages.forEach((c) => c.classList.remove('under'));
-  };
-  const forth = (e) => e, back = (e) => 1 - e, peek = (e) => 0.09 * Math.sin(Math.PI * e);
-  const turn = (page, way) => {
-    const w = page.offsetWidth, h = page.offsetHeight;
-    let t0;
-    turning = page;
-    const draw = (now) => {
-      t0 ??= now;
-      const k = Math.min(1, (now - t0) / TURN), e = (1 - Math.cos(Math.PI * k)) / 2;
-      if (k === 1) return settle();
-      const f = fold(w, h, way(e));
-      page.style.clipPath = f.front.length ? polygon(f.front) : 'inset(100%)';
-      paper.style.clipPath = polygon(f.back);
-      paper.style.transform = `matrix(${f.matrix.map((n) => n.toFixed(5)).join(',')})`;
-      paper.style.setProperty('--angle', `${f.angle.toFixed(4)}rad`);
-      paper.style.setProperty('--crease', px(f.crease));
-      page.classList.add('turning'); flap.classList.add('turning');
-      frame = requestAnimationFrame(draw);
-    };
-    draw(performance.now());
-  };
+  let at = 0;
   const show = (to) => {
     if (!pages[to]) return;
-    const from = at;
-    settle();
+    pad.go(at, to, still.matches);
     at = to;
-    pages.forEach((c, i) => c.classList.toggle('on', i === at));
-    // going back, the page on top stays in sight until the one coming over covers it
-    if (from !== at && !still.matches) turn(pages[Math.min(from, at)], at < from ? back : forth);
-    pages.forEach((c, i) => c.classList.toggle('under', !!turning && i === Math.max(from, at)));
     arrows[0].disabled = at === 0;
     arrows[1].disabled = at === pages.length - 1;
     work.querySelector('.cv-count').textContent = `${at + 1} / ${pages.length}`;
@@ -206,14 +146,11 @@ export function wireCarousel(root) {
     if (Math.abs(dx) > 45 && Math.abs(dx) > 2 * Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
   }, { passive: true });
   show(0);
-  // on first sight the arrows draw themselves and the corner lifts a little: a hint, which also
-  // has the browser prepare the fold, so the first real turn doesn't stutter
+  // on first sight the arrows draw themselves and the page's corner lifts a little, as a hint
   new IntersectionObserver(([e], io) => {
     if (!e.isIntersecting) return;
     io.disconnect();
     arrows.forEach((b) => b.classList.add('drawing'));
-    if (at || turning || still.matches || !pages[1]) return;
-    turn(pages[0], peek);
-    pages[1].classList.add('under');
+    if (!at && !still.matches) pad.peek();
   }, { threshold: 0.4 }).observe(work);
 }
