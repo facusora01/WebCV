@@ -12,7 +12,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { screenText, cards as CARDS } from './content.js';
 import {
-  makeScreen, tvApp, browserApp, serverApp, phoneApp, printerApp, pageCanvas, CARD_THEMES,
+  makeScreen, tvApp, drawStart, loadCovers, browserApp, serverApp, phoneApp, printerApp, pageCanvas, CARD_THEMES,
   skillBack, skillList, idBack, stickerBack, earTag, earTagBack, notebookPages, drawCover, baTime, baNight, dogTag, dogTagBack
 } from './screens.js';
 
@@ -298,17 +298,37 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     const app = tvApp();
     const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
-    // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
-    // clock, a click, or the start screen sliding away once you are nearly in front.
+    loadCovers(() => ui.redraw());
+    // The start screen is a plane of its own over the menu. It slides up on a spring by
+    // showing less and less of its texture, while the menu comes forward out of the dark:
+    // all of it on the graphics card, with nothing redrawn.
+    const start = screen(1024, 600, { draw: drawStart }, 1.5);
+    const front = screenPlane(g, 0.92, 0.53, start, [0, 0, 0.0265], 0.85);
+    front.raycast = () => {};
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let lastTv = null, near = 0;
+    let up = 0, speed = 0, near = 0;
+    const slide = () => {
+      front.visible = up < 1;
+      front.scale.y = Math.max(1 - up, 0.001); front.position.y = 0.53 * up / 2;
+      start.tex.repeat.y = 1 - up;
+      const k = 0.92 + 0.08 * up;
+      ui.tex.repeat.set(k, k); ui.tex.offset.set((1 - k) / 2, (1 - k) / 2);
+      mesh.material.color.setScalar(0.85 * (0.3 + 0.7 * up));
+    };
+    slide();
+    let mode = app.mode, minute = baTime();
     anim.push((t, dt, view) => {
       near = app.focused ? near + dt : 0;
-      const to = app.focused ? +(still || near > 0.7) : 0;
-      app.open = still ? to : THREE.MathUtils.clamp(app.open + Math.sign(to - app.open) * dt / 0.6, 0, 1);
+      const to = app.focused && (still || near > 0.65) ? 1 : 0; // it starts just before you arrive
+      if (up !== to) {
+        speed += ((to - up) * 49 - 14 * speed) * dt; up += speed * dt;
+        if (still || Math.abs(to - up) < 0.001) { up = to; speed = 0; }
+        slide();
+      }
       if (!view.sees(mesh) && !app.focused) return;
-      const k = `${app.mode}${app.open}${baTime()}`;
-      if (k !== lastTv) { lastTv = k; ui.redraw(t); }
+      const m = baTime();
+      if (m !== minute) { minute = m; start.redraw(); ui.redraw(); } else if (app.mode !== mode) ui.redraw();
+      mode = app.mode;
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };
 
