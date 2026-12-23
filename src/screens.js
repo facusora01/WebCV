@@ -97,46 +97,25 @@ export function makeScreen(w, h, app, getLang, dpr = 2) {
 
 const openUrl = (url) => window.open(url, '_blank', 'noopener');
 
-// ---------- the TV: a short film made with modreel, a console menu, a Minecraft menu ----------
-// The film only plays (muted) while you are in front of it; from afar the TV holds its poster.
-export function tvApp({ still = false } = {}) {
-  const app = { mode: 'film', info: false, sel: 0, focused: false, poster: new Image(), video: null };
-  app.poster.src = `${import.meta.env.BASE_URL}videos/last-lamp.jpg`;
-  app.setMode = (m) => { app.mode = m; app.info = false; app.sel = 0; };
-  // called every frame: starts and stops the film (room.js puts it on the screen)
-  app.play = () => {
-    const on = app.focused && app.mode === 'film' && !app.info && !still;
-    if (on && !app.video) {
-      app.video = Object.assign(document.createElement('video'), { src: `${import.meta.env.BASE_URL}videos/last-lamp.mp4`, muted: true, loop: true, playsInline: true });
-    }
-    if (app.video && on === app.video.paused) { if (on) app.video.play().catch(() => {}); else app.video.pause(); }
-  };
+// ---------- the TV: a console menu with the hobby projects, and a Minecraft menu ----------
+export function tvApp() {
+  const app = { mode: 'console', sel: 0, focused: false };
+  app.setMode = (m) => { app.mode = m; app.sel = 0; };
   app.draw = (u) => {
-    if (app.mode === 'console') return drawConsole(u, app, ['leaguedt', 'automatch', 'lootmarket', 'readingmarathon', 'vhshighlighter']);
     if (app.mode === 'mods') return drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
-    if (app.info) return drawProjectSheet(u, P('modreel'), { bg: '#17130c', accent: '#ffcf5a', back: () => { app.info = false; }, backLabel: u.T.film });
-    const { ctx, w, h, T } = u;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-    if (app.poster.naturalWidth) drawCover(ctx, app.poster, 0, 0, w, h);
-    if (app.focused) {
-      ctx.font = `bold 22px ${SANS}`;
-      const label = `ⓘ  ${T.aboutFilm}`, bw = ctx.measureText(label).width + 40;
-      ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.roundRect(w - bw - 24, h - 62, bw, 46, 23); ctx.fill();
-      ctx.fillStyle = '#17130c'; ctx.fillText(label, w - bw - 4, h - 32);
-      u.btn(w - bw - 24, h - 62, bw, 46, () => { app.info = true; });
-    }
+    drawConsole(u, app, ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter']);
   };
   return app;
 }
 
-// A full-screen project sheet, shared by the TV info page and the other screens.
-function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', back, backLabel, x0 = 40, top = 40, link = true }) {
+// A full-screen project sheet, shared by the screens.
+function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', back, x0 = 40, top = 40, link = true }) {
   const { ctx, w, h, L, T } = u;
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
   let y = top;
   if (back) {
     ctx.font = `20px ${MONO}`; ctx.fillStyle = sub;
-    ctx.fillText(`← ${backLabel || T.back}`, x0, y + 16);
+    ctx.fillText(`← ${T.back}`, x0, y + 16);
     u.btn(x0 - 10, y - 10, 300, 44, back);
     y += 50;
   }

@@ -281,7 +281,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     hotspots.phone = { kind: 'screen', group: g, anchor: [0, 0.08, 0], mesh, size: [0.09, 0.17] };
   }
 
-  // purple DualSense on top of the PC tower: turns the TV into a console
+  // purple DualSense on top of the PC tower: picks up the controller for the TV's console menu
   {
     const g = group(desk, [0.38, 0.452, 0.2], 'ps5', Math.PI / 2);
     loadModel('ps5', g, { size: 0.16, axis: 'x', rotX: -Math.PI / 2, tint: '#a58cff' });
@@ -295,26 +295,15 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     box(mount, [0.04, 0.04, 0.24], [0, 0, 0.12], C.graphite);
     const g = group(root, [-1.3, 1.88, R.z0 + 0.3], 'tv', 0.5);
     box(g, [0.96, 0.57, 0.05], [0, 0, 0], C.black);
-    const app = tvApp({ still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const app = tvApp();
     const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
-    app.poster.onload = () => ui.redraw();
     // Every redraw uploads the whole canvas, so only redraw when what it shows changes: the
-    // clock in the console menu, a click, or the info button that comes with focusing. The
-    // film's 60 frames a second go straight to the graphics card instead, on a plane just in
-    // front: its picture without its black bars (an eighth of its height each), so the button stays in view.
-    let lastTv = null, film = null;
+    // clock in the console menu, or a click.
+    let lastTv = null;
     anim.push((t, dt, view) => {
-      app.play();
-      if (app.video && !film) {
-        const tex = new THREE.VideoTexture(app.video);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.repeat.set(0.96, 536 / 720); tex.offset.set(0.02, 92 / 720);
-        film = screenPlane(g, 0.92, 0.53 * 536 / 720, { tex }, [0, 0, 0.0265], 0.85);
-      }
-      if (film) film.visible = app.mode === 'film' && !app.info && app.video.readyState >= 2;
       if (!view.sees(mesh) && !app.focused) return;
-      const k = `${app.mode}${app.info}${app.focused}${app.mode === 'console' ? baTime() : ''}`;
+      const k = `${app.mode}${app.focused}${app.mode === 'console' ? baTime() : ''}`;
       if (k !== lastTv) { lastTv = k; ui.redraw(t); }
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };
