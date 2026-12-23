@@ -307,7 +307,11 @@ body.no-webgl #cv-close { display: none; }
 .cv dl > div { display: grid; grid-template-columns: 150px 1fr; }
 .cv dt { display: flex; align-items: center; gap: 10px; font-weight: 600; height: var(--rule); }
 .cv dt i { width: 25px; height: 16px; border-radius: 3px; } /* the wallet's cards, in small */
-body.cv-open .topbar, body.cv-open #markers, body.cv-open .hint { visibility: hidden; }
+/* the floor covers the top bar as it comes up and uncovers it as it sinks; what is pinned to
+   things in the room waits for the room to stop, and then fades in */
+body.cv-open:not(.cv-moving) .topbar { visibility: hidden; }
+#markers { transition: opacity 0.4s; }
+body.cv-open :is(#markers, .hint, .bubble, .handle-marker) { visibility: hidden; opacity: 0; transition: none; }
 
 @media (max-width: 700px) {
   .cv { --edge: 44px; --margin: 34px; --side: 16px; --head: 84px; --hole: 17px; padding: 0 8px 40px; }
