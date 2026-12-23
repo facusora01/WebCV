@@ -428,7 +428,7 @@ export const curated = [
       'Agrega la acción “maratón de lectura”: sentado en un sillón, el personaje lee primero los libros de skill y después las recetas, come snacks solo y se toma un respiro con una revista si se aburre.'
     ),
     features: L([], []),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/ReadingMarathon' }]
   },
   {
     id: 'vhshighlighter',
@@ -456,7 +456,7 @@ export const curated = [
       'App de escritorio que convierte estadísticas de partidas de League of Legends en decisiones macro y micro.'
     ),
     features: L([], []),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/LeagueDT' }]
   },
   {
     id: 'automatch',
@@ -487,7 +487,7 @@ export const curated = [
       ['Multiple bet types with real payout odds', 'Scheduled automatic rounds', 'Web admin panel'],
       ['Múltiples tipos de apuesta con pagos reales', 'Rondas automáticas programadas', 'Panel de administración web']
     ),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/LetItRide' }]
   },
   {
     id: 'smartrail',
