@@ -70,7 +70,7 @@ export function cvHtml(lang, base = './') {
     <h2 id="cv-work">${h.projects}</h2>
       <div class="cv-work">
         <button type="button" data-step="-1" aria-label="${s.prev}">${pen('')}</button>
-        <ul class="cv-cards" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}<li class="cv-air" aria-hidden="true"><canvas></canvas></li></ul>
+        <ul class="cv-cards" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}<li class="cv-air" aria-hidden="true"><canvas></canvas></li><li class="cv-air over" aria-hidden="true"><canvas></canvas></li></ul>
         <button type="button" data-step="1" aria-label="${s.next}">${pen('')}</button>
         <p class="cv-count" aria-hidden="true"></p>
       </div>
@@ -122,7 +122,7 @@ export function layOut(body) {
 export function wireCarousel(root) {
   const work = root.querySelector('.cv-work'), pages = [...work.querySelectorAll('.cv-card')];
   const arrows = [...work.querySelectorAll('[data-step]')];
-  const pad = notepad(pages, work.querySelector('.cv-air canvas'));
+  const pad = notepad(pages, work.querySelectorAll('.cv-air canvas'));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let at = 0;
   const show = (to) => {

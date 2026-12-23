@@ -295,7 +295,8 @@ body.no-webgl #cv-close { display: none; }
 .cv-card { --holes: radial-gradient(circle at 46% 16px, #4a4a50 0 4px, transparent 4.6px) 0 0 / var(--ring) 32px round no-repeat; border-radius: 2px 2px 5px 5px; }
 .cv-card { position: relative; display: flex; flex-direction: column; padding: 38px 26px 12px; visibility: hidden; background: var(--holes), #fffefa; will-change: clip-path; }
 .cv-card.on { visibility: visible; }
-.cv-air { position: relative; z-index: 50; pointer-events: none; } /* the pages being turned, over the wire */
+.cv-air { position: relative; z-index: 30; pointer-events: none; } /* the pages being turned: inside the wire... */
+.cv-air.over { z-index: 50; } /* ...and over it */
 .cv-air canvas { position: absolute; left: -22%; top: -135%; width: 144%; height: 260%; }
 .cv .cv-card h3 { font-size: 26px; line-height: 42px; }
 .cv .cv-card > p:not([class]), .cv .cv-card li { line-height: 25px; font-size: 15px; }

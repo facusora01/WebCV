@@ -2,10 +2,12 @@
 // bends without stretching, so it is always a flat page rolled along one direction; pose() says
 // how at each moment and the rest is drawing it: perspective, matt light and a soft shadow.
 //
-// Coordinates are the page's own: x to the right, y down from the binding, z towards the eye.
+// Coordinates are the page's own: x to the right, y down from its holes, z towards the eye.
+// The holes ride the wire, a ring seen from above: from the pad, over the top, to the back. The
+// margin past the holes stays inside the ring, so the wire is always seen over it.
 
 const RAD = Math.PI / 180;
-export const BOUND = 24; // the strip held by the wire, which never leaves the pad
+export const HOLE = 16, RING = 12; // from the page's top edge to its holes; the wire's radius
 const LAP = 0.8;
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
@@ -20,17 +22,17 @@ function through(keys, t) {
 
 // Taken from footage of real pages: the corner leads, the sheet follows in one wide curve,
 // straightens as it goes over the top, and hangs down behind the pad.
-const TIP = [[0, 0], [0.08, 58], [0.2, 88], [0.36, 112], [0.52, 138], [0.7, 172], [0.84, 208], [1, 272]]; // the free edge's angle
-const ROOT = [[0.3, 0], [0.42, 26], [0.56, 84], [0.7, 146], [0.84, 196], [1, 268]]; // the angle at the wire
+const TIP = [[0, 0], [0.06, 44], [0.16, 76], [0.3, 100], [0.42, 122], [0.55, 150], [0.7, 180], [0.84, 216], [1, 276]]; // the free edge's angle
+const ROOT = [[0.3, 0], [0.42, 60], [0.55, 120], [0.7, 167], [0.84, 210], [1, 272]]; // the angle at the holes
 
 // How a w x h sheet lies at moment t: 0 flat on the pad, 1 out of sight behind it. It is flat up
 // to `from`, measured along the direction `tilt`, and past it takes the angle(s) of its curve.
 export function pose(w, h, t) {
-  const x = Math.min(1, t / 0.4), lift = x * (2 - x), tilt = 0.8 * (1 - smooth(x));
+  const x = Math.min(1, t / 0.3), lift = x * (2 - x), tilt = 0.8 * (1 - smooth(x));
   const sin = Math.sin(tilt), cos = Math.cos(tilt);
   const from = w * sin + h * cos * (1 - lift), long = h * (0.75 - 0.25 * smooth(t));
   const tip = through(TIP, t) * RAD, root = t <= 0.3 ? 0 : Math.max(0, through(ROOT, t)) * RAD;
-  return { sin, cos, from, end: w * sin + h * cos, angle: (s) => root + (tip - root) * smooth((s - from) / long), over: smooth((t - 0.4) / 0.3) };
+  return { sin, cos, root, from, end: w * sin + h * cos, angle: (s) => root + (tip - root) * smooth((s - from) / long) };
 }
 
 // the part of a polygon where side * (distance along the pose's direction - at) >= 0
@@ -47,14 +49,44 @@ export function cut(poly, { sin, cos }, at, side) {
 // The bent part of a sheet as thin flat strips: the piece of page each one is, and where its two
 // ends are, along the direction (y) and in height (z). Pieces overlap a little, so no seams show.
 export function strips(w, h, p, n = 40) {
-  const page = [[0, 0], [w, 0], [w, h], [0, h]], step = (p.end - p.from) / n, out = [];
-  let y = p.from, z = 0;
-  for (let i = 0; i < n && step > 0.01; i++) {
-    const s = p.from + i * step, a = p.angle(s + step / 2), y1 = y + Math.cos(a) * step, z1 = z + Math.sin(a) * step;
-    out.push({ s, step, a, y, z, y1, z1, piece: cut(cut(page, p, s - LAP, 1), p, s + step + LAP, -1) });
-    y = y1; z = z1;
-  }
+  const page = [[0, -HOLE], [w, -HOLE], [w, h], [0, h]], out = [];
+  const run = (from, step, count, y, z, more) => {
+    for (let i = 0; i < count && step > 0.01; i++) {
+      const s = from + i * step, a = p.angle(s + step / 2), y1 = y + Math.cos(a) * step, z1 = z + Math.sin(a) * step;
+      out.push({ s, step, a, y, z, y1, z1, piece: cut(cut(page, p, s - LAP, 1), p, s + step + LAP, -1), ...more });
+      y = y1; z = z1;
+    }
+  };
+  // where the holes are on the wire; the page turns around it once it has lifted all the way up
+  const y = p.from + RING * (Math.cos(p.root) - 1), z = RING * Math.sin(p.root);
+  if (p.root > 0) run(-HOLE, HOLE / 4, 4, y - HOLE * Math.cos(p.root), z - HOLE * Math.sin(p.root), { margin: true });
+  run(p.from, (p.end - p.from) / n, n, y, z);
   return out;
+}
+
+export const eyeOf = (w, h) => [w / 2, h * 0.42, 4.2 * Math.max(h, 480)]; // where it is seen from
+
+// The poses say where the sheet goes, not how fast. This gives the moment for each part of the
+// time (0 to 1) so that the paper itself speeds up once and slows down once: it measures how far
+// the sheet travels, half as it is and half as it is seen.
+export function pace(w, h, n = 120) {
+  const [, cy, eye] = eyeOf(w, h), far = [0];
+  let before;
+  for (let i = 0; i <= n; i++) {
+    const p = pose(w, h, i / n), l = strips(w, h, p, 24).filter((x) => !x.margin);
+    const spots = [0.25, 0.5, 0.75, 1].map((k) => {
+      const s = k * p.end, on = l.find((x) => x.s + x.step >= s - 1e-6);
+      const y = s <= p.from || !on ? s : on.y1, z = s <= p.from || !on ? 0 : on.z1;
+      return [y, z, cy + (y - cy) * eye / (eye - z)];
+    });
+    if (before) far.push(far.at(-1) + 1 + spots.reduce((sum, a, k) => sum + Math.hypot(a[0] - before[k][0], a[1] - before[k][1]) + Math.abs(a[2] - before[k][2]), 0));
+    before = spots;
+  }
+  return (u) => {
+    if (u <= 0 || u >= 1) return u <= 0 ? 0 : 1;
+    const goal = (0.3 * u + 0.7 * (1 - Math.cos(Math.PI * u)) / 2) * far[n], i = far.findIndex((d) => d >= goal);
+    return (i - (far[i] - goal) / (far[i] - far[i - 1])) / n;
+  };
 }
 
 // A picture of a page's front, for when it bends: the page itself can't, being HTML.
@@ -121,21 +153,22 @@ function picture(card, w, h, dpr) {
 const PAPER = [255, 254, 250], BACK = [252, 248, 238]; // matt: only darker or lighter, never a shine
 const LIGHT = [-0.2, -0.42, 0.885];
 
-// Turns `pages` on `canvas`, which is stretched over them. go(from, to) sends every page in
+// Turns `pages` on two canvases stretched over them: what passes inside the wire and what goes over it. go(from, to) sends every page in
 // between on its way, on top of whatever is already in the air.
-export function notepad(pages, canvas, { time = 1150 } = {}) {
-  const ctx = canvas.getContext('2d'), pictures = new Map();
-  let air = [], frame = 0, last = 0, w = 0, h = 0, dpr = 1, rest = 0;
+export function notepad(pages, [inside, over], { time = 1200 } = {}) {
+  const layers = [inside, over].map((c) => c.getContext('2d')), pictures = new Map();
+  let air = [], frame = 0, last = 0, w = 0, h = 0, dpr = 1, rest = 0, when;
   const photo = (i) => {
     const key = `${w}x${h}`;
-    if (pictures.get(i)?.key !== key) pictures.set(i, { key, can: picture(pages[i], w, h + BOUND, dpr) });
+    if (pictures.get(i)?.key !== key) pictures.set(i, { key, can: picture(pages[i], w, h + HOLE, dpr) });
     return pictures.get(i).can;
   };
   const measure = () => {
     const d = Math.min(2, devicePixelRatio || 1);
-    if (w === pages[0].offsetWidth && h === pages[0].offsetHeight - BOUND && d === dpr) return;
-    w = pages[0].offsetWidth; h = pages[0].offsetHeight - BOUND; dpr = d;
-    canvas.width = Math.round(canvas.offsetWidth * dpr); canvas.height = Math.round(canvas.offsetHeight * dpr);
+    if (w === pages[0].offsetWidth && h === pages[0].offsetHeight - HOLE && d === dpr) return;
+    w = pages[0].offsetWidth; h = pages[0].offsetHeight - HOLE; dpr = d;
+    when = pace(w, h);
+    for (const c of [inside, over]) { c.width = Math.round(c.offsetWidth * dpr); c.height = Math.round(c.offsetHeight * dpr); }
   };
   // which pages lie on the pad: the one to rest on, those in the air (what is still flat of
   // them) and the one they uncover
@@ -146,45 +179,48 @@ export function notepad(pages, canvas, { time = 1150 } = {}) {
       page.classList.toggle('on', i === rest || i === under || !!f);
       page.style.clipPath = '';
       if (!f) return;
-      const p = pose(w, h, f.t), flat = cut([[0, 0], [w, 0], [w, h], [0, h]], p, p.from + 2, -1).map(([x, y]) => `${x.toFixed(1)}px ${(y + BOUND).toFixed(1)}px`);
-      // the bound strip stays; past it, what hasn't lifted yet
-      page.style.clipPath = flat.length > 2 && p.from > 0.5 ? `polygon(0 0, ${w}px 0, ${w}px ${BOUND}px, ${flat.slice(1).join(',')}, 0 ${BOUND}px)` : `inset(0 0 ${h}px 0)`;
+      const p = pose(w, h, f.t), flat = cut([[0, -HOLE], [w, -HOLE], [w, h], [0, h]], p, p.from + 2, -1);
+      page.style.clipPath = p.root > 0 ? 'inset(100%)' : `polygon(${flat.map(([x, y]) => `${x.toFixed(1)}px ${(y + HOLE).toFixed(1)}px`).join(',')})`;
     });
   };
+  // the pad hides what is behind it
+  const behind = (ctx) => { ctx.beginPath(); ctx.rect(-w, -9 * h, 3 * w, 9 * h - HOLE); ctx.clip(); };
   const draw = () => {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const ox = -canvas.offsetLeft, oy = -canvas.offsetTop + BOUND;
-    const eye = 4.2 * Math.max(h, 480), cx = w / 2, cy = h * 0.42;
+    for (const ctx of layers) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inside.width, inside.height); }
+    const ox = -inside.offsetLeft, oy = -inside.offsetTop + HOLE, rings = Math.round(w / 28);
+    const [cx, cy, eye] = eyeOf(w, h);
     const base = new DOMMatrix([dpr, 0, 0, dpr, ox * dpr, oy * dpr]);
     const all = [];
     for (const f of air) {
-      const p = pose(w, h, f.t), rise = -0.6 * BOUND * p.over; // over the top it hangs from the wire's crown
+      const p = pose(w, h, f.t), ctx = layers[0];
       const spot = (x, y, l) => { // a point of the page, on strip l, seen from the eye
         const s = x * p.sin + y * p.cos, q = (s - l.s) / l.step, d = l.y + (l.y1 - l.y) * q - s, z = l.z + (l.z1 - l.z) * q;
-        const g = eye / (eye - z), X = x + d * p.sin, Y = y + d * p.cos + rise;
+        const g = eye / (eye - z), X = x + d * p.sin, Y = y + d * p.cos;
         return [cx + (X - cx) * g, cy + (Y - cy) * g];
       };
-      const list = strips(w, h, p).filter((l) => l.piece.length > 2 && !(l.z + l.z1 < 0 && l.y1 > 0));
+      const list = strips(w, h, p).filter((l) => l.piece.length > 2);
       list.forEach((l) => { l.seen = l.piece.map(([x, y]) => spot(x, y, l)); l.spot = spot; l.p = p; l.f = f; l.high = (l.z + l.z1) / 2; });
       all.push(...list);
       // the shadow: soft and far when the sheet is high, dark and close when it is about to land
       const top = Math.max(0, ...list.map((l) => l.z1));
-      if (list.length) {
+      for (const hidden of [false, true]) {
+        const lit = list.filter((l) => l.high < 0 === hidden);
+        if (!lit.length) continue;
         ctx.save();
         ctx.setTransform(base);
+        if (hidden) behind(ctx);
         ctx.shadowColor = `rgba(38, 34, 46, ${0.34 - 0.18 * Math.min(1, top / h)})`;
         ctx.shadowBlur = (5 + top * 0.09) * dpr;
         ctx.shadowOffsetX = (9000 + 2 + top * 0.05) * dpr; ctx.shadowOffsetY = (3 + top * 0.09) * dpr;
         ctx.beginPath();
-        for (const l of list) l.seen.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x - 9000, y));
+        for (const l of lit) l.seen.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x - 9000, y));
         ctx.fill();
         ctx.restore();
       }
     }
     all.sort((a, b) => a.high - b.high);
     for (const l of all) {
-      const { p, spot } = l;
+      const { p, spot } = l, ctx = layers[l.margin || l.high < RING ? 0 : 1];
       const mid = l.piece.reduce((c, q) => [c[0] + q[0] / l.piece.length, c[1] + q[1] / l.piece.length], [0, 0]);
       // seen from the eye, a thin strip is nearly a flat, skewed copy of its piece of page
       const c0 = spot(...mid, l), dx = spot(mid[0] + 1, mid[1], l), dy = spot(mid[0], mid[1] + 1, l);
@@ -192,18 +228,24 @@ export function notepad(pages, canvas, { time = 1150 } = {}) {
       const front = a * d - b * c > 0, side = front ? 1 : -1;
       const facing = side * (-Math.sin(l.a) * (p.sin * LIGHT[0] + p.cos * LIGHT[1]) + Math.cos(l.a) * LIGHT[2]);
       const tone = Math.min(1, 0.9 + 0.1 * Math.max(0, facing) / LIGHT[2]), paper = front ? PAPER : BACK;
+      ctx.save();
       ctx.setTransform(base);
+      if (l.high < 0) behind(ctx);
       ctx.beginPath();
       l.seen.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...q));
       ctx.closePath();
       // in the shade paper turns a little warmer, not grey
       ctx.fillStyle = `rgb(${paper.map((v, i) => Math.round(v * tone ** [0.85, 1, 1.2][i]))})`;
       ctx.fill();
-      ctx.save();
       ctx.clip();
       ctx.transform(a, b, c, d, c0[0] - a * mid[0] - c * mid[1], c0[1] - b * mid[0] - d * mid[1]);
       ctx.globalAlpha = front ? 1 : 0.045; // from behind, the ink barely shows through
-      ctx.drawImage(photo(l.f.i), 0, -BOUND, w, h + BOUND);
+      ctx.drawImage(photo(l.f.i), 0, -HOLE, w, h + HOLE);
+      if (p.root > 0 && l.s < 5) { // the holes, on both sides of the paper
+        ctx.globalAlpha = 1; ctx.fillStyle = '#4a4a50'; ctx.beginPath();
+        for (let k = 0; k < rings; k++) { const x = (k + 0.46) * w / rings; ctx.moveTo(x + 4, 0); ctx.arc(x, 0, 4, 0, 7); }
+        ctx.fill();
+      }
       ctx.restore();
     }
   };
@@ -216,10 +258,9 @@ export function notepad(pages, canvas, { time = 1150 } = {}) {
     byPage.forEach((f, k) => { const above = byPage[k - 1]; if (above && f.dir > 0 && above.i === f.i - 1) f.t0 = Math.min(f.t0, Math.max(f.was, above.t0 - GAP)); });
     byPage.reverse().forEach((f, k) => { const below = byPage[k - 1]; if (below && f.dir < 0 && below.i === f.i + 1) f.t0 = Math.max(f.t0, Math.min(f.was, below.t0 + GAP)); });
     for (const f of air) {
-      if (f.peek && f.t0 > f.peek) { f.dir = -1; f.peek = 0; }
+      if (f.peek && f.t > f.peek) { f.dir = -1; f.peek = 0; }
       f.was = f.t0;
-      const u = Math.min(1, Math.max(0, f.t0));
-      f.t = 0.35 * u + 0.65 * (1 - Math.cos(Math.PI * u)) / 2; // starts and lands softly
+      f.t = when(f.t0);
     }
     air = air.filter((f) => (f.dir > 0 ? f.t0 < 1 : f.t0 > 0));
     lay(); draw();
@@ -240,6 +281,6 @@ export function notepad(pages, canvas, { time = 1150 } = {}) {
       for (let i = from - 1; i >= to; i--) send(i, -1);
       start(); lay();
     },
-    peek() { if (!air.length) { send(rest, 1, 0.24); start(); } }
+    peek() { if (!air.length) { send(rest, 1, 0.1); start(); } }
   };
 }
