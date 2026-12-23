@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { projects, ui, screenText } from '../src/content.js';
-import { cvHtml, esc } from '../src/cv.js';
+import { cvHtml, paginate, esc } from '../src/cv.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -44,4 +44,12 @@ test('the classic CV shows every project once, hobbies only under free time', ()
       assert.equal(html.indexOf(title) > free, !!p.free, p.id);
     }
   }
+});
+
+test('the CV is dealt onto sheets in order, with no heading left alone at the bottom', () => {
+  const p = (h) => ({ h }), head = (h) => ({ h, head: true });
+  assert.deepEqual(paginate([p(40), p(40), p(40)], 100, 10), [[0, 1], [2]]);
+  assert.deepEqual(paginate([p(50), head(20), p(40)], 100, 10), [[0], [1, 2]]);
+  assert.deepEqual(paginate([p(30), p(500), p(30)], 100, 10), [[0], [1], [2]]);
+  assert.deepEqual(paginate([p(45), p(45)], 100, 10), [[0, 1]]);
 });

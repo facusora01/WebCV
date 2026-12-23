@@ -64,9 +64,13 @@ made up: no real document numbers, no real bank or government branding.
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
-- The classic CV (`src/cv.js`) is the backpack's notebook open on the parquet: ruled paper, blue
-  ink, red dates, highlighter tags. It reads top to bottom like a PDF and prints as one. Text sits
-  on the rules, so its spacing goes in multiples of `--rule`.
+- The classic CV (`src/cv.js`) is loose sheets from the backpack's notebook on the parquet, each a
+  little tilted: ruled paper, blue ink, red dates. It reads top to bottom like a PDF and prints as
+  one. Text sits on the rules, so its spacing goes in multiples of `--rule`.
+- Everything on the sheets is something you would find on paper, never a web widget: tags are sticky
+  flags (coloured by kind of work), the stack is label maker strips, links are boxed with the pen,
+  a private or upcoming project has a rubber stamp, and the arrows are drawn with the pen.
+- `stack` lists only what matters to understand the project, not every tool in the repo.
 - In `projects`, `featured` puts a project in the CV's carousel and `free` under "Free time": mods
   and games never mix with the professional work.
 - Respect `prefers-reduced-motion`: camera moves become instant.

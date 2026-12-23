@@ -1,7 +1,7 @@
 // The HTML layer on top of the room: markers, the hint line, the top bar and the
 // classic CV. Everything else is shown inside the room itself.
 import { ui as STR, hotspots } from './content.js';
-import { cvHtml, wireCarousel, esc } from './cv.js';
+import { cvHtml, layOut, wireCarousel, esc } from './cv.js';
 
 const $ = (s) => document.querySelector(s);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -31,8 +31,15 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   // ---------- classic CV (see cv.js) ----------
   function renderCV() {
     $('#cv-body').innerHTML = cvHtml(lang, import.meta.env.BASE_URL);
-    if (!cv.hidden) wireCarousel(cv);
+    if (cv.hidden) return;
+    layOut($('#cv-body'));
+    wireCarousel(cv);
   }
+  // the text's height changes with the sheet's width, and once the handwriting font arrives
+  let cvWidth = innerWidth;
+  const relay = () => { if (!cv.hidden) layOut($('#cv-body')); };
+  addEventListener('resize', () => { if (innerWidth !== cvWidth) { cvWidth = innerWidth; relay(); } });
+  document.fonts.addEventListener('loadingdone', relay);
   function openCV() {
     cv.hidden = false; // shown first: the carousel measures itself
     renderCV();
