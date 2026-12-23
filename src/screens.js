@@ -99,27 +99,21 @@ const openUrl = (url) => window.open(url, '_blank', 'noopener');
 
 // ---------- the TV: a start screen, the hobby projects behind it, and a Minecraft menu ----------
 // Seen from the room it holds the start screen; walking up to it, the start screen slides up
-// like a phone's and leaves the menu. `open` goes from 0 (start) to 1 (menu); room.js moves it.
+// like a phone's and leaves the menu. They are two textures, and room.js slides one over the
+// other: drawing the slide on a canvas would upload the whole screen on every frame.
+const HOBBIES = ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter', 'shapeshifter', 'letitride'];
 export function tvApp() {
-  const app = { mode: 'console', sel: 0, focused: false, open: 0 };
+  const app = { mode: 'console', sel: 0, focused: false };
   app.setMode = (m) => { app.mode = m; app.sel = 0; };
   app.draw = (u) => {
-    if (app.open > 0) {
-      if (app.mode === 'mods') drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
-      else drawHobbies(u, app, ['leaguedt', 'automatch', 'readingmarathon', 'vhshighlighter']);
-    }
-    if (app.open < 1) {
-      u.ctx.save();
-      u.ctx.translate(0, -u.h * app.open ** 2 * (3 - 2 * app.open));
-      drawStart(u);
-      u.ctx.restore();
-    }
+    if (app.mode === 'mods') drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
+    else drawHobbies(u, app, HOBBIES);
   };
   return app;
 }
 
 // The start screen: sunset over the pampas, with a windmill, and the time in the room.
-function drawStart({ ctx, w, h, T }) {
+export function drawStart({ ctx, w, h, T }) {
   const sky = ctx.createLinearGradient(0, 0, 0, h * 0.8);
   for (const [at, c] of [[0, '#221f3d'], [0.45, '#6d4a78'], [0.75, '#e98ea0'], [1, '#ffcf8a']]) sky.addColorStop(at, c);
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
@@ -154,51 +148,60 @@ function drawStart({ ctx, w, h, T }) {
   ctx.font = `600 40px ${SANS}`; ctx.fillText(T.games, 60, 244);
 }
 
-// Each project's cover, drawn in a 100 x 100 box: dark ink on its own colour.
+// Each project's cover: its accent, its background, and its real icon (`img`, in
+// public/images/hobbies/; `fill`: cropped to fill the box) or a drawing in a 100 x 100 box.
 const COVERS = {
-  leaguedt: ['#a69cd9', (c) => { // a match in numbers
-    [[8, 34], [30, 50], [52, 42], [74, 72]].forEach(([x, k]) => c.fillRect(x, 92 - k, 16, k));
-    c.strokeStyle = '#fff6e6'; c.beginPath(); c.moveTo(12, 42); c.lineTo(38, 24); c.lineTo(60, 32); c.lineTo(88, 6); c.stroke();
-  }],
-  automatch: ['#8fd6b8', (c) => { // the match, accepted
-    c.beginPath(); c.arc(50, 50, 42, 0, 7); c.fill();
-    c.strokeStyle = '#fff6e6'; c.lineWidth = 11; c.beginPath(); c.moveTo(30, 52); c.lineTo(45, 66); c.lineTo(71, 36); c.stroke();
-  }],
-  readingmarathon: ['#ffcf8a', (c) => { // an open book
-    c.beginPath(); c.moveTo(50, 28); c.quadraticCurveTo(28, 10, 4, 20); c.lineTo(4, 80); c.quadraticCurveTo(28, 70, 50, 88);
-    c.quadraticCurveTo(72, 70, 96, 80); c.lineTo(96, 20); c.quadraticCurveTo(72, 10, 50, 28); c.fill();
-    c.strokeStyle = '#fff6e6'; c.lineWidth = 4; c.beginPath(); c.moveTo(50, 30); c.lineTo(50, 84);
-    for (const y of [36, 50, 64]) { c.moveTo(16, y - 2); c.quadraticCurveTo(28, y - 4, 38, y + 4); c.moveTo(84, y - 2); c.quadraticCurveTo(72, y - 4, 62, y + 4); }
+  leaguedt: { accent: '#4cd9c4', bg: '#0a323c', draw: (c) => { // the app has no icon: its name, as in its title bar
+    c.font = `700 21px ${SANS}`; const w = c.measureText('League').width, x = 50 - c.measureText('LeagueDT').width / 2;
+    c.fillStyle = '#0ac8b9'; c.fillText('League', x, 57); c.fillStyle = '#c8aa6e'; c.fillText('DT', x + w, 57);
+  } },
+  automatch: { accent: '#8fd6b8', bg: '#f3ead8', img: true },
+  readingmarathon: { accent: '#ffcf8a', bg: '#26262a', img: true, fill: true },
+  vhshighlighter: { accent: '#f4b393', bg: '#2f3b42', img: true },
+  shapeshifter: { accent: '#a69cd9', bg: '#a69cd9', draw: (c) => { // a voice
+    c.strokeStyle = '#15132a'; c.lineWidth = 7; c.beginPath();
+    [14, 34, 62, 88, 50, 72, 30, 12].forEach((k, i) => { c.moveTo(11 + i * 11.2, 50 - k / 2); c.lineTo(11 + i * 11.2, 50 + k / 2); });
     c.stroke();
-  }],
-  vhshighlighter: ['#f4b393', (c) => { // a tape, with its colour bar
-    c.beginPath(); c.roundRect(2, 20, 96, 60, 6); c.fill();
-    c.fillStyle = '#fff6e6'; c.beginPath(); c.roundRect(20, 32, 68, 30, 4); c.fill();
-    c.fillStyle = '#15132a'; for (const x of [36, 72]) { c.beginPath(); c.arc(x, 47, 9, 0, 7); c.fill(); }
-    c.fillStyle = '#e0532c'; c.fillRect(8, 28, 6, 44);
-  }]
+  } },
+  letitride: { accent: '#ff9d8a', bg: '#1d5a43', draw: (c) => { // a roulette wheel
+    const ring = (r, color) => { c.fillStyle = color; c.beginPath(); c.arc(50, 50, r, 0, 7); c.fill(); };
+    ring(48, '#e0b45c');
+    for (let i = 0; i < 18; i++) {
+      c.fillStyle = i ? (i % 2 ? '#c8372d' : '#1b1a22') : '#2f9e62';
+      c.beginPath(); c.moveTo(50, 50); c.arc(50, 50, 44, (i - 0.5) * Math.PI / 9, (i + 0.5) * Math.PI / 9); c.fill();
+    }
+    ring(27, '#e0b45c'); ring(24, '#6b3f22'); ring(7, '#e0b45c');
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.arc(76, 24, 5, 0, 7); c.fill();
+  } }
 };
-function cover(ctx, id, x, y, s) {
+// loads the real icons; calls onload after each one
+export function loadCovers(onload) {
+  for (const [id, c] of Object.entries(COVERS)) if (c.img) {
+    c.img = Object.assign(new Image(), { onload, src: `${import.meta.env.BASE_URL}images/hobbies/${id}.webp` });
+  }
+}
+// fills the box (rounded) with the project's cover; the icon takes `k` of its shorter side
+function cover(ctx, id, x, y, w, h, radius, k) {
+  const c = COVERS[id], s = Math.min(w, h) * k, x1 = x + (w - s) / 2, y1 = y + (h - s) / 2;
   ctx.save();
-  ctx.translate(x, y); ctx.scale(s / 100, s / 100);
-  ctx.fillStyle = '#15132a'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
-  COVERS[id][1](ctx);
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.clip();
+  ctx.fillStyle = c.bg; ctx.fillRect(x, y, w, h);
+  if (c.img?.naturalWidth) { if (c.fill) drawCover(ctx, c.img, x, y, w, h); else ctx.drawImage(c.img, x1, y1, s, s); }
+  if (c.draw) { ctx.translate(x1, y1); ctx.scale(s / 100, s / 100); ctx.lineCap = ctx.lineJoin = 'round'; c.draw(ctx); }
   ctx.restore();
 }
 
 // The hobby projects like a TV's own menu: the chosen one large, all of them in a row below.
 function drawHobbies(u, app, ids) {
-  const { ctx, w, h, L, T } = u, id = ids[app.sel], p = P(id), color = COVERS[id][0], x0 = 48;
+  const { ctx, w, h, L, T } = u, id = ids[app.sel], p = P(id), x0 = 48;
   ctx.fillStyle = '#15132a'; ctx.fillRect(0, 0, w, h);
-  // its cover fills the right side, up to the edges
-  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(668, -30, w - 638, 430, 30); ctx.fill();
-  cover(ctx, id, 736, 92, 220);
-  ctx.fillStyle = '#15132a'; ctx.font = `600 22px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(baTime(), w - 32, 44); ctx.textAlign = 'left';
-  ctx.fillStyle = '#b9b4c9'; ctx.font = `600 22px ${SANS}`; ctx.fillText(T.games, x0, 44);
-  ctx.fillStyle = '#f3ead8'; ctx.font = `600 58px ${SERIF}`; ctx.fillText(p.title, x0, 122);
-  ctx.fillStyle = color; ctx.font = `20px ${MONO}`; ctx.fillText(p.tag[L], x0, 160);
+  cover(ctx, id, 648, 32, 328, 368, 22, 0.86);
+  ctx.fillStyle = '#b9b4c9'; ctx.font = `600 22px ${SANS}`; ctx.fillText(T.games, x0, 52);
+  ctx.textAlign = 'right'; ctx.fillText(baTime(), 616, 52); ctx.textAlign = 'left';
+  ctx.fillStyle = '#f3ead8'; ctx.font = `600 56px ${SERIF}`; ctx.fillText(p.title, x0, 126);
+  ctx.fillStyle = COVERS[id].accent; ctx.font = `20px ${MONO}`; ctx.fillText(p.tag[L], x0, 162);
   ctx.fillStyle = '#e4dccb'; ctx.font = `22px ${SANS}`;
-  wrap(ctx, p.summary[L], x0, 204, 580, 30, 5);
+  wrap(ctx, p.summary[L], x0, 204, 568, 30, 5);
   let x = x0;
   if (p.links[0]) {
     ctx.font = `600 20px ${SANS}`;
@@ -208,17 +211,15 @@ function drawHobbies(u, app, ids) {
     u.btn(x, 354, bw, 46, () => openUrl(p.links[0].url));
     x += bw + 16;
   }
-  chips(ctx, p.stack, x, 362, 640 - x, { fg: '#e4dccb', bg: 'rgba(243,234,216,0.12)' });
-  const cw = 220, ch = 126, y = 438;
+  chips(ctx, p.stack, x, 362, 620 - x, { fg: '#e4dccb', bg: 'rgba(243,234,216,0.12)' });
+  const gap = 16, cw = (w - 2 * x0 - gap * (ids.length - 1)) / ids.length, ch = 100, y = 438;
   ids.forEach((k, i) => {
-    const cx = x0 + i * (cw + 16), sel = i === app.sel;
-    ctx.globalAlpha = sel ? 1 : 0.8;
-    ctx.fillStyle = COVERS[k][0]; ctx.beginPath(); ctx.roundRect(cx, y, cw, ch, 14); ctx.fill();
-    cover(ctx, k, cx + cw - 84, y + 14, 66);
-    ctx.fillStyle = '#15132a'; ctx.font = `600 20px ${SANS}`; ctx.fillText(P(k).title, cx + 16, y + ch - 18);
-    ctx.globalAlpha = 1;
-    if (sel) { ctx.strokeStyle = '#f3ead8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(cx - 7, y - 7, cw + 14, ch + 14, 20); ctx.stroke(); }
-    u.btn(cx, y, cw, ch, () => { app.sel = i; });
+    const cx = x0 + i * (cw + gap), sel = i === app.sel;
+    cover(ctx, k, cx, y, cw, ch, 12, 0.92);
+    if (sel) { ctx.strokeStyle = '#f3ead8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(cx - 6, y - 6, cw + 12, ch + 12, 17); ctx.stroke(); }
+    ctx.fillStyle = sel ? '#f3ead8' : '#b9b4c9'; ctx.font = `600 16px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText(P(k).title, cx + cw / 2, y + ch + 30); ctx.textAlign = 'left';
+    u.btn(cx - gap / 2, y - 8, cw + gap, ch + 46, () => { app.sel = i; });
   });
 }
 
@@ -441,7 +442,7 @@ export function phoneApp(avatar) {
 // ---------- the printer's touch screen: the print queue ----------
 export function printerApp() {
   const app = { sel: 0 };
-  const ids = ['shapeshifter', 'letitride', 'showcase3d'];
+  const ids = ['showcase3d'];
   app.draw = (u) => {
     const { ctx, w, h, L, T } = u;
     ctx.fillStyle = '#151820'; ctx.fillRect(0, 0, w, h);

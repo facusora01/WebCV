@@ -41,12 +41,12 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | From afar, a start screen: sunset over the pampas and the time. Up close it slides away and leaves the hobby projects (`free` only, never client or professional work), each with its own drawn cover |
+| Desk | TV | From afar, a start screen: sunset over the pampas and the time. Up close it slides away and leaves the hobby projects (`free` only, plus ShapeShifter; never client work), each with its real icon from `public/images/hobbies/`, or a drawing if it has none |
 | Desk | Purple DualSense on the PC tower | The same menu, with the controller in your hands |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
-| Printer table | Printer touch screen | Print queue: ShapeShifter, LetItRide |
+| Printer table | Printer touch screen | Print queue: Showcase 3D |
 | Printer table | Blue printed cow | Its ear tag: Agropampa |
 | Room | Backpack | The notebook inside: education and experience, page by page |
 | Room | Old laptop on the shelf | The server: `pm2 list`, MotiBot, vikunja-extra, AILive and SmartHome |

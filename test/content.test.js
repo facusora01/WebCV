@@ -20,11 +20,12 @@ test('every project is complete in both languages, with unique id and folder', (
   }
 });
 
+// ShapeShifter is there because Facundo asked for it, though the CV has it as work
 test('the TV lists only hobby projects', () => {
-  const tv = read('src/screens.js').match(/function tvApp[\s\S]*?\n}/)[0];
+  const tv = read('src/screens.js').match(/const HOBBIES[\s\S]*?\n}/)[0];
   const ids = [...tv.matchAll(/\[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]));
   assert.ok(ids.length > 5);
-  for (const id of ids) assert.ok(projects.find((p) => p.id === id).free, id);
+  for (const id of ids) assert.ok(id === 'shapeshifter' || projects.find((p) => p.id === id).free, id);
 });
 
 test('both languages have the same interface strings', () => {
