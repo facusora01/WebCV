@@ -5,15 +5,32 @@ import { ui, about, projects, experience, cards, education, contact } from './co
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Each tag is a sticky flag, and its colour says what kind of work it is (by its English name).
-const FLAGS = {
-  ai: ['AI', 'Voice', 'Bot'], play: ['GameDev', 'Game', 'Minecraft mod', 'Project Zomboid mod'],
-  web: ['Web', 'Full-stack', 'E-commerce', 'SaaS', 'CMS'], study: ['Research', 'Simulation', 'Security', 'Data']
-};
-const flag = (tag) => Object.keys(FLAGS).find((k) => FLAGS[k].includes(tag)) || 'other';
+// Gives every name a colour of its own, 0 to n - 1: always the same one for the same name,
+// and never the same one twice within a group (a project's tags, or its stack).
+export function colours(groups, n) {
+  const of = new Map(), uses = Array(n).fill(0);
+  for (const g of groups) for (const name of g) {
+    if (of.has(name)) continue;
+    const taken = groups.filter((x) => x.includes(name)).flat().map((x) => of.get(x)); // its neighbours, in any project
+    const free = [...uses.keys()].filter((c) => !taken.includes(c));
+    const c = free.reduce((a, b) => (uses[b] < uses[a] ? b : a));
+    of.set(name, c); uses[c]++;
+  }
+  return of;
+}
+export const tagsOf = (p, lang) => p.tag[lang].split(' · ');
+const FLAGS = ['#cdb8ff', '#a5e08f', '#ffd84d', '#9fd3ff', '#ffb3c1', '#ffbd85', '#8fe3d2', '#dfe26a', '#f2aeea', '#c6d2e2'];
+const TAPES = ['#1f3a6a', '#a32a22', '#1f6b45', '#26282f', '#5b3a8c', '#9a4d0e', '#0f6673', '#97295f'];
+const flagOf = colours(projects.map((p) => tagsOf(p, 'en')), FLAGS.length);
+const tapeOf = colours(projects.map((p) => p.stack), TAPES.length);
 
 // pen strokes: an arrow drawn in two goes, shaft and head
 const pen = (cls) => `<svg class="${cls}" viewBox="0 0 64 40" aria-hidden="true"><path pathLength="1" d="M4 23C15 17 25 27 36 21S52 19 59 19"/><path pathLength="1" d="M43 6c4 6 10 10 17 13-7 3-12 8-15 15"/></svg>`;
+
+const ICONS = {
+  Email: '<svg class="cv-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 4c9-1 18-1 26 0 .6 6 .5 11-.2 16-9 .8-17 .7-25.6 0C2.5 15 2.5 9 3 4Z"/><path d="M4 5c4 4 8 7 12 9 4-2 8-5 12-9"/></svg>',
+  GitHub: '<svg class="cv-icon solid" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>'
+};
 
 // Returns the blocks in reading order; layOut() deals them onto sheets.
 export function cvHtml(lang, base = './') {
@@ -21,10 +38,10 @@ export function cvHtml(lang, base = './') {
   const tr = (o) => (typeof o === 'string' ? o : o[lang]);
   const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
   const tags = (p) => {
-    const kinds = p.tag.en.split(' · ').map(flag);
-    return `<p class="cv-tags">${tr(p.tag).split(' · ').map((t, i) => `<span class="flag-${kinds[i]}">${esc(t)}</span>`).join(' ')}</p>`;
+    const names = tagsOf(p, 'en');
+    return `<p class="cv-tags">${tagsOf(p, lang).map((t, i) => `<span style="--flag:${FLAGS[flagOf.get(names[i])]}">${esc(t)}</span>`).join(' ')}</p>`;
   };
-  const stack = (p) => `<p class="cv-stack"><b>${s.madeWith}</b> ${p.stack.map((t) => `<span>${esc(t)}</span>`).join(' ')}</p>`;
+  const stack = (p) => `<p class="cv-stack"><b>${s.madeWith}</b> ${p.stack.map((t) => `<span style="--tape:${TAPES[tapeOf.get(t)]}">${esc(t)}</span>`).join(' ')}</p>`;
   const foot = (p) => {
     const links = p.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.kind === 'repo' ? s.seeCode : s.seeSite}${pen('cv-go')}</a>`);
     const status = p.soon ? s.soon : p.private ? s.private : '';
@@ -42,7 +59,7 @@ export function cvHtml(lang, base = './') {
     <header class="cv-head">
       <img src="${base}images/cv-photo.jpg" width="132" height="132" alt="Facundo Sorasio">
       <div><h1>Facundo Sorasio</h1><p>${s.tagline}</p>
-        <ul>${contact.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.value)}</a></li>`).join('')}</ul></div>
+        <ul>${contact.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${ICONS[c.label]}<span>${esc(c.value)}</span></a></li>`).join('')}</ul></div>
     </header>
     <h2>${h.about}</h2>${tr(about).map((p) => `<p>${esc(p)}</p>`).join('')}<p>${s.contactLead}</p>
     <h2>${h.experience}</h2>${experience.map((e) => `
@@ -52,7 +69,7 @@ export function cvHtml(lang, base = './') {
     <h2 id="cv-work">${h.projects}</h2>
       <div class="cv-work">
         <button type="button" data-step="-1" aria-label="${s.prev}">${pen('')}</button>
-        <ul class="cv-cards" tabindex="0" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}</ul>
+        <ul class="cv-cards" aria-labelledby="cv-work">${work.filter((p) => p.featured).map(card).join('')}</ul>
         <button type="button" data-step="1" aria-label="${s.next}">${pen('')}</button>
         <p class="cv-count" aria-hidden="true"></p>
       </div>
@@ -89,7 +106,7 @@ export function layOut(body) {
   // every block fills whole rows, so the text below it lands on the rules again
   for (const b of blocks) { b.style.minHeight = ''; b.style.minHeight = `${Math.ceil(b.offsetHeight / RULE) * RULE}px`; }
   const css = getComputedStyle(first);
-  const height = Math.max(first.offsetWidth * 1.414, 940); // A4; on phones, a long notepad sheet
+  const height = Math.ceil(Math.max(first.offsetWidth * 1.414, 940) / RULE) * RULE; // A4; on phones, a long notepad sheet
   const room = height - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
   const dealt = paginate(blocks.map((b) => ({ h: b.offsetHeight, head: b.tagName === 'H2' })), room, RULE);
   body.replaceChildren(...dealt.map((ids) => {
@@ -100,24 +117,37 @@ export function layOut(body) {
   }));
 }
 
-// The pen arrows at the sides turn one card at a time; each stroke is drawn again when used.
+// The main projects are a pile of cards. Next pulls the top one off the page, tape and all,
+// and the one below is already there; previous brings it back and sticks it on again. The
+// movement is CSS (.off, .back, .under), so with reduced motion the cards just change.
 export function wireCarousel(root) {
-  const work = root.querySelector('.cv-work'), row = work.querySelector('.cv-cards'), count = work.querySelector('.cv-count');
+  const work = root.querySelector('.cv-work'), pile = [...work.querySelectorAll('.cv-card')];
   const arrows = [...work.querySelectorAll('[data-step]')];
-  const step = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
-  const sync = () => {
-    const at = Math.round(row.scrollLeft / step());
-    arrows[0].disabled = at <= 0;
-    arrows[1].disabled = at >= row.children.length - 1;
-    count.textContent = `${at + 1} / ${row.children.length}`;
+  let at = 0;
+  const show = (to) => {
+    if (!pile[to]) return;
+    const from = at;
+    at = to;
+    for (const c of pile) c.classList.remove('on', 'off', 'back', 'under');
+    pile[at].classList.add('on');
+    if (at > from) pile[from].classList.add('off');
+    if (at < from) { pile[at].classList.add('back'); pile[from].classList.add('under'); }
+    arrows[0].disabled = at === 0;
+    arrows[1].disabled = at === pile.length - 1;
+    work.querySelector('.cv-count').textContent = `${at + 1} / ${pile.length}`;
   };
   for (const b of arrows) {
     b.addEventListener('click', () => {
-      row.scrollBy({ left: b.dataset.step * step() });
+      show(at + +b.dataset.step);
       b.classList.remove('drawing'); void b.offsetWidth; b.classList.add('drawing');
     });
   }
-  row.addEventListener('scroll', sync, { passive: true });
+  let x0 = 0, y0 = 0;
+  work.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  work.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 2 * Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { arrows.forEach((b) => b.classList.add('drawing')); io.disconnect(); } }, { threshold: 0.4 }).observe(work);
-  sync();
+  show(0);
 }

@@ -27,7 +27,8 @@ The 3D colours live in `C` at the top of `src/room.js`; the CSS tokens in
 - Fraunces (serif): name, headings. Soft and warm, sets the lofi tone.
 - Inter: body text.
 - JetBrains Mono: tags, labels, the terminal on the monitor.
-- Caveat (handwriting): the notebook, and the classic CV's headings, dates and notes.
+- Mansalva (pen handwriting): the classic CV's headings, dates, contact and tags.
+- Caveat (handwriting): the notebook and the notes inside the 3D room.
 
 ## Room map
 
@@ -42,7 +43,7 @@ clickable. Clicking outside, or Esc, always steps back one level.
 | Desk | TV | *The last lamp*, a short film made with modreel (muted, plays only up close), with a page about modreel |
 | Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
-| Desk | Phone | Contact app; the buttons open email, WhatsApp, GitHub |
+| Desk | Phone | Contact app; the buttons open email and GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
 | Printer table | Printer touch screen | Print queue: ShapeShifter, LetItRide |
 | Printer table | Blue printed cow | Its ear tag: Agropampa |
@@ -55,7 +56,8 @@ clickable. Clicking outside, or Esc, always steps back one level.
 | Desk | Claudio | Chirps, shuts his eyes and jumps |
 | Room | MotiBot, on the shelf above the server | Walk up to him; each click is a motivational phrase (a small copy of MotiBot's own library) |
 
-CDF is never shown anywhere on the site. AgroScanner and Farmacéutica are not shown until
+CDF is never shown anywhere on the site. Neither is Facundo's phone number: contact is email
+and GitHub only. AgroScanner and Farmacéutica are not shown until
 Facundo says they are ready (`npm test` checks it). The ID and the cards in the wallet are
 made up: no real document numbers, no real bank or government branding.
 
@@ -65,10 +67,10 @@ made up: no real document numbers, no real bank or government branding.
   render from it.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
 - The classic CV (`src/cv.js`) is loose sheets from the backpack's notebook on the parquet, each a
-  little tilted: ruled paper, blue ink, red dates. It reads top to bottom like a PDF and prints as
+  little tilted: three holes, blank head and foot, ruled paper, blue ink, red dates. It reads top to bottom like a PDF and prints as
   one. Text sits on the rules, so its spacing goes in multiples of `--rule`.
 - Everything on the sheets is something you would find on paper, never a web widget: tags are sticky
-  flags (coloured by kind of work), the stack is label maker strips, links are boxed with the pen,
+  flags and the stack is label maker strips (each tag and each technology keeps its own colour), links are boxed with the pen,
   a private or upcoming project has a rubber stamp, and the arrows are drawn with the pen.
 - `stack` lists only what matters to understand the project, not every tool in the repo.
 - In `projects`, `featured` puts a project in the CV's carousel and `free` under "Free time": mods

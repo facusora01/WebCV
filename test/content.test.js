@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { projects, ui, screenText } from '../src/content.js';
-import { cvHtml, paginate, esc } from '../src/cv.js';
+import { projects, contact, ui, screenText } from '../src/content.js';
+import { cvHtml, colours, tagsOf, paginate, esc } from '../src/cv.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -52,4 +52,17 @@ test('the CV is dealt onto sheets in order, with no heading left alone at the bo
   assert.deepEqual(paginate([p(50), head(20), p(40)], 100, 10), [[0], [1, 2]]);
   assert.deepEqual(paginate([p(30), p(500), p(30)], 100, 10), [[0], [1], [2]]);
   assert.deepEqual(paginate([p(45), p(45)], 100, 10), [[0, 1]]);
+});
+
+test('contact is email and GitHub only, with no phone number', () => {
+  assert.deepEqual(contact.map((c) => c.label), ['Email', 'GitHub']);
+  for (const l of ['en', 'es']) assert.doesNotMatch(cvHtml(l), /wa\.me|tel:|\+54/);
+});
+
+test('no project repeats a colour among its tags or in its stack', () => {
+  for (const [groups, n] of [[projects.map((p) => tagsOf(p, 'en')), 10], [projects.map((p) => p.stack), 8]]) {
+    const of = colours(groups, n);
+    for (const g of groups) assert.equal(new Set(g.map((x) => of.get(x))).size, g.length, g.join());
+  }
+  for (const p of projects) assert.equal(tagsOf(p, 'en').length, tagsOf(p, 'es').length, p.id);
 });

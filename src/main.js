@@ -692,6 +692,12 @@ function start() {
   const frustum = new THREE.Frustum(), projView = new THREE.Matrix4();
   const view = { sees: (o) => frustum.intersectsObject(o) };
   renderer.setAnimationLoop(() => {
+    // the classic CV covers the room: drawing it underneath only makes the paper stutter
+    if (document.body.classList.contains('cv-open')) {
+      clock.getDelta();
+      frames = 0; fpsSince = clock.elapsedTime;
+      return;
+    }
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     room.dogs.lookAt.copy(camera.position);
