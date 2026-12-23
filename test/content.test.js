@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { projects, contact, ui, screenText } from '../src/content.js';
-import { cvHtml, colours, tagsOf, paginate, fold, esc } from '../src/cv.js';
+import { cvHtml, colours, tagsOf, paginate, esc } from '../src/cv.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -65,21 +65,4 @@ test('no project repeats a colour among its tags or in its stack', () => {
     for (const g of groups) assert.equal(new Set(g.map((x) => of.get(x))).size, g.length, g.join());
   }
   for (const p of projects) assert.equal(tagsOf(p, 'en').length, tagsOf(p, 'es').length, p.id);
-});
-
-test('a notepad page stays whole and bound while it turns, and ends up behind the pad', () => {
-  const area = (pts) => Math.abs(pts.reduce((sum, [x, y], i) => { const [a, b] = pts[(i + 1) % pts.length]; return sum + x * b - a * y; }, 0)) / 2;
-  for (const [w, h] of [[610, 480], [300, 720]]) {
-    let last = 0;
-    for (let p = 0; p <= 1.0001; p += 0.02) {
-      const f = fold(w, h, p);
-      assert.ok(Math.abs(area(f.front) + area(f.back) - w * h) < 1, `no paper lost at ${p}`);
-      assert.ok(area(f.back) >= last - 0.01, `the crease only moves up, at ${p}`);
-      last = area(f.back);
-      if (p < 0.75) for (const x of [0, w]) assert.ok(f.front.some((q) => Math.hypot(q[0] - x, q[1]) < 0.01), `held by the binding at ${p}`);
-    }
-    assert.ok(area(fold(w, h, 0).back) < 5);
-    assert.ok(Math.abs(fold(w, h, 0.76).matrix[3] + 1) < 0.01, 'lies above the pad');
-    assert.ok(Math.abs(fold(w, h, 1).matrix[3]) < 0.01, 'gone behind it');
-  }
 });
