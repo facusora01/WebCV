@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { projects, ui, screenText } from '../src/content.js';
+import { cvHtml, esc } from '../src/cv.js';
+
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+test('projects not ready to be shown appear nowhere on the site', () => {
+  const site = ['src/content.js', 'src/screens.js', 'src/room.js', 'src/main.js', 'src/terminal.js', 'src/cv.js', 'index.html'].map(read).join('\n');
+  assert.doesNotMatch(site, /agroscanner|farmac[eé]utic|martina-respaldos/i);
+});
+
+test('every project is complete in both languages, with unique id and folder', () => {
+  for (const k of ['id', 'dir']) assert.equal(new Set(projects.map((p) => p[k])).size, projects.length);
+  for (const p of projects) {
+    for (const l of ['en', 'es']) assert.ok(p.tag[l] && p.summary[l] && Array.isArray(p.features[l]), p.id);
+    assert.equal(p.features.en.length, p.features.es.length, p.id);
+    assert.ok(!(p.free && p.featured), `${p.id}: free time projects stay out of the carousel`);
+  }
+});
+
+test('both languages have the same interface strings', () => {
+  for (const t of [ui, screenText]) assert.deepEqual(Object.keys(t.en).sort(), Object.keys(t.es).sort());
+  assert.deepEqual(Object.keys(ui.en.sections), Object.keys(ui.es.sections));
+});
+
+test('the ids the room asks for exist', () => {
+  const src = read('src/screens.js');
+  const ids = [...src.matchAll(/P\('(\w+)'\)/g)].map((m) => m[1]);
+  for (const m of src.matchAll(/(?:const ids = |app, )\[([^\]]+)\]/g)) ids.push(...[...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]));
+  assert.ok(ids.length > 10);
+  for (const id of ids) assert.ok(projects.some((p) => p.id === id), id);
+});
+
+test('the classic CV shows every project once, hobbies only under free time', () => {
+  for (const l of ['en', 'es']) {
+    const html = cvHtml(l);
+    assert.doesNotMatch(html, /undefined|\[object/);
+    const free = html.indexOf(`<h2>${ui[l].sections.free}</h2>`);
+    for (const p of projects) {
+      const title = `<h3>${esc(p.title)}</h3>`;
+      assert.equal(html.split(title).length, 2, p.id);
+      assert.equal(html.indexOf(title) > free, !!p.free, p.id);
+    }
+  }
+});

@@ -295,17 +295,18 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
     box(mount, [0.04, 0.04, 0.24], [0, 0, 0.12], C.graphite);
     const g = group(root, [-1.3, 1.88, R.z0 + 0.3], 'tv', 0.5);
     box(g, [0.96, 0.57, 0.05], [0, 0, 0], C.black);
-    const app = tvApp();
-    const ui = screen(1024, 600, app);
+    const app = tvApp({ still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const ui = screen(1024, 600, app, 1.5);
     const mesh = screenPlane(g, 0.92, 0.53, ui, [0, 0, 0.026], 0.85);
+    app.poster.onload = () => ui.redraw();
     // Every redraw uploads the whole canvas, so only redraw when what it shows changes:
-    // the list steps once per cycle (smoothly, 15 times a second, only when you are up
-    // close), the console menu shows the clock, and focusing adds the info button.
+    // the film's 24 frames a second while it plays, and otherwise the clock in the console
+    // menu, a click, or the info button that comes with focusing.
     let lastTv = null;
     anim.push((t, dt, view) => {
+      const playing = app.play();
       if (!view.sees(mesh) && !app.focused) return;
-      const sliding = app.focused && app.mode === 'turnero' && !app.info && (t % 6.4) > 5;
-      const k = `${app.mode}${app.info}${app.focused}${sliding ? Math.floor(t * 15) : Math.floor(t / 6.4)}${app.mode === 'console' ? baTime() : ''}`;
+      const k = `${app.mode}${app.info}${app.focused}${playing ? Math.floor(app.video.currentTime * 24) : ''}${app.mode === 'console' ? baTime() : ''}`;
       if (k !== lastTv) { lastTv = k; ui.redraw(t); }
     });
     hotspots.tv = { kind: 'screen', group: g, anchor: [0, 0.38, 0], mesh, size: [1.0, 0.6], app };
@@ -379,7 +380,7 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
   lay([[-0.265, 0.84, 0.04], [-0.28, 0.93, 0.12], [-0.2, 0.95, 0.19], [-0.17, 1.025, 0.195]], 0.0045,
     M('#ffffff', { transparent: true, opacity: 0.45, roughness: 0.3 }));
 
-  // blue 3D-printed cow: AgroScanner, with its ear tag
+  // blue 3D-printed cow: Agropampa, with its ear tag
   {
     const g = group(table, [0.2, 0.77, 0.12], 'cow', 2.2);
     const blue = M(C.blue, { roughness: 0.5 });

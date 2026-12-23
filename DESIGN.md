@@ -11,7 +11,7 @@ drag to look around, click an object to fly to it, click anywhere else to leave.
 
 | Token | Hex | Use |
 |---|---|---|
-| night | `#15132a` | Panels background, classic CV |
+| night | `#15132a` | Panels background |
 | dusk | `#221f3d` | Panels, cards |
 | cream | `#f3ead8` | Text, primary buttons |
 | lamp | `#ffcf8a` | Markers, warm light, highlights |
@@ -26,7 +26,8 @@ The 3D colours live in `C` at the top of `src/room.js`; the CSS tokens in
 
 - Fraunces (serif): name, headings. Soft and warm, sets the lofi tone.
 - Inter: body text.
-- JetBrains Mono: tags, dates, labels, the terminal on the monitor.
+- JetBrains Mono: tags, labels, the terminal on the monitor.
+- Caveat (handwriting): the notebook, and the classic CV's headings, dates and notes.
 
 ## Room map
 
@@ -38,15 +39,15 @@ clickable. Clicking outside, or Esc, always steps back one level.
 |---|---|---|
 | Desk | Main monitor (cheat sheet on the bezel) | Interactive terminal: `ls`, `cd`, `cat`, Tab completion |
 | Desk | Second monitor | Browser with the web projects (martusorasio.com, Amankay, Wantit) |
-| Desk | TV | Farmacéutica's live on-duty screen, with an "about this system" page |
+| Desk | TV | *The last lamp*, a short film made with modreel (muted, plays only up close), with a page about modreel |
 | Desk | Purple DualSense on the PC tower | Turns the TV into a console menu: gaming projects as games |
 | Desk | Creeper plush under the TV | Turns the TV into a Minecraft menu: the mods |
 | Desk | Phone | Contact app; the buttons open email, WhatsApp, GitHub |
 | Printer table | Wallet | Opens like the real bifold; a card taken out flies to the centre and flips over |
 | Printer table | Printer touch screen | Print queue: ShapeShifter, LetItRide |
-| Printer table | Blue printed cow | Its ear tag: AgroScanner (private, minimal info) |
+| Printer table | Blue printed cow | Its ear tag: Agropampa |
 | Room | Backpack | The notebook inside: education and experience, page by page |
-| Room | Old laptop on the shelf | The server: `pm2 list`, MotiBot and vikunja-extra |
+| Room | Old laptop on the shelf | The server: `pm2 list`, MotiBot, vikunja-extra, AILive and SmartHome |
 | Room | Appointa name tag | Flips over to show Appointa |
 | Room | Simón y Manolo | Their staff badge |
 | Room | Pendant lamp | Turns the light on and off |
@@ -54,7 +55,8 @@ clickable. Clicking outside, or Esc, always steps back one level.
 | Desk | Claudio | Chirps, shuts his eyes and jumps |
 | Room | MotiBot, on the shelf above the server | Walk up to him; each click is a motivational phrase (a small copy of MotiBot's own library) |
 
-CDF is never shown anywhere on the site. The ID and the cards in the wallet are
+CDF is never shown anywhere on the site. AgroScanner and Farmacéutica are not shown until
+Facundo says they are ready (`npm test` checks it). The ID and the cards in the wallet are
 made up: no real document numbers, no real bank or government branding.
 
 ## Rules
@@ -62,6 +64,11 @@ made up: no real document numbers, no real bank or government branding.
 - Content lives only in `src/content.js`. The room panels and the classic CV both
   render from it.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
+- The classic CV (`src/cv.js`) is the backpack's notebook open on the parquet: ruled paper, blue
+  ink, red dates, highlighter tags. It reads top to bottom like a PDF and prints as one. Text sits
+  on the rules, so its spacing goes in multiples of `--rule`.
+- In `projects`, `featured` puts a project in the CV's carousel and `free` under "Free time": mods
+  and games never mix with the professional work.
 - Respect `prefers-reduced-motion`: camera moves become instant.
 - No external models or textures: everything is built from primitives and
   canvas textures, so the page loads in one JS file.

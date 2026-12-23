@@ -22,11 +22,17 @@ export const ui = {
     repo: 'Source ↗',
     features: 'Highlights',
     private: 'Private project',
+    soon: 'Coming soon',
+    print: 'Print / PDF',
+    prev: 'Previous project',
+    next: 'Next project',
+    more: 'More projects',
+    freeLead: 'Mods, games and tools I make for fun.',
     sound: 'Music',
     noWebgl: 'Your browser can’t show the 3D room, so here is the classic CV.',
     sections: {
       about: 'About me', projects: 'Projects', experience: 'Experience',
-      skills: 'Skills', education: 'Education', contact: 'Contact'
+      skills: 'Skills', education: 'Education', contact: 'Contact', free: 'Free time'
     },
     wallet: 'My wallet',
     walletLead: 'Everything I carry: an ID and a card for each thing I know how to do.',
@@ -60,11 +66,17 @@ export const ui = {
     repo: 'Código ↗',
     features: 'Lo destacado',
     private: 'Proyecto privado',
+    soon: 'Próximamente',
+    print: 'Imprimir / PDF',
+    prev: 'Proyecto anterior',
+    next: 'Proyecto siguiente',
+    more: 'Más proyectos',
+    freeLead: 'Mods, juegos y herramientas que hago por gusto.',
     sound: 'Música',
     noWebgl: 'Tu navegador no puede mostrar el cuarto 3D, así que acá va el CV clásico.',
     sections: {
       about: 'Sobre mí', projects: 'Proyectos', experience: 'Experiencia',
-      skills: 'Habilidades', education: 'Educación', contact: 'Contacto'
+      skills: 'Habilidades', education: 'Educación', contact: 'Contacto', free: 'Tiempo libre'
     },
     wallet: 'Mi billetera',
     walletLead: 'Todo lo que llevo encima: una credencial y una tarjeta por cada cosa que sé hacer.',
@@ -92,34 +104,102 @@ export const about = {
 
 const L = (en, es) => ({ en, es });
 
+// In the CV's order. `featured`: a card in the classic CV's carousel. `free`: made for fun,
+// listed apart under "Free time". `soon`: not open to the public yet.
 export const projects = [
   {
-    id: 'farmaceutica',
-    dir: 'farmaceutica',
-    title: 'Farmacéutica',
-    tag: L('Real-time · Full-stack', 'Tiempo real · Full-stack'),
-    stack: ['NestJS', 'Prisma', 'PostgreSQL', 'Socket.IO', 'React', 'TypeScript', 'Leaflet'],
+    id: 'modreel',
+    featured: true,
+    dir: 'modreel',
+    title: 'modreel',
+    tag: L('AI · GameDev · Video', 'IA · GameDev · Video'),
+    stack: ['Claude Code', 'Java', 'Fabric', 'NeoForge', 'Node.js', 'FFmpeg'],
+    private: true,
     summary: L(
-      'On-duty pharmacy system. By law, every pharmacy must display which pharmacies are on duty each day; today that list arrives by message and gets printed by hand. Here the pharmacists’ association loads the shifts in a web panel, and every pharmacy shows a live TV screen sorted by distance from where it stands.',
-      'Sistema de farmacias de turno. Por normativa, cada farmacia debe informar cuáles están de turno cada día; hoy esa lista llega por mensaje y se imprime a mano. Acá el Colegio carga los turnos en un panel web y cada farmacia proyecta una pantalla TV en vivo, ordenada por distancia desde donde está.'
+      'Films cinematic videos inside the real Minecraft from a conversation with Claude Code. You say what you want and how it should feel; it writes the script, builds the set, directs the actors, moves the camera and edits the video.',
+      'Filma videos cinematográficos dentro del Minecraft real a partir de una charla con Claude Code. Decís qué querés y qué tiene que transmitir; escribe el guion, arma el set, dirige a los actores, mueve la cámara y edita el video.'
     ),
     features: L(
-      ['Live TV screens over WebSocket: each one sorts the list from its own location (Haversine)',
-        'Shift delegation between pharmacies (accept / reject) or automatic draw that picks the best city coverage',
-        'Admin panel with maps on OpenStreetMap + Nominatim geocoding',
-        'NestJS + Prisma + PostgreSQL backend with JWT auth'],
-      ['Pantallas TV en vivo por WebSocket: cada una ordena la lista desde su propia ubicación (Haversine)',
-        'Delegación de turnos entre farmacias (acepta / rechaza) o sorteo automático que elige la mejor cobertura',
-        'Panel de administración con mapas sobre OpenStreetMap + geocoding con Nominatim',
-        'Backend NestJS + Prisma + PostgreSQL con auth JWT']
+      ['The game advances 1/60 s per frame while filming, so the camera never stutters, even with heavy shaders',
+        'Works in steps: script, rehearsal takes, preview and final cut, with captions, sound and music',
+        'One film engine for Fabric, NeoForge and Forge'],
+      ['El juego avanza 1/60 s por cuadro mientras filma, así la cámara nunca se traba, ni con shaders pesados',
+        'Trabaja por etapas: guion, tomas de ensayo, vista previa y corte final, con subtítulos, sonido y música',
+        'Un solo motor de filmación para Fabric, NeoForge y Forge']
     ),
     links: []
   },
   {
+    id: 'ailive',
+    featured: true,
+    dir: 'ailive',
+    title: 'AILive',
+    tag: L('Research · Simulation · AI', 'Investigación · Simulación · IA'),
+    stack: ['Node.js', 'SQLite', 'WebSocket', 'Canvas 2D', 'PM2'],
+    soon: true,
+    summary: L(
+      'A medieval village that lives 24/7 on my server. Its people work, marry, vote and hold trials on their own, and the browser only draws what happens. It is also the ground for research on how agents live and decide together.',
+      'Una aldea medieval que vive 24/7 en mi servidor. Su gente trabaja, se casa, vota y hace juicios por su cuenta, y el navegador solo dibuja lo que pasa. También es la base de una investigación sobre cómo viven y deciden juntos los agentes.'
+    ),
+    features: L(
+      ['Every villager weighs needs, personality, skills and relationships to choose what to do next',
+        'Reproducible from a seed: after a restart it replays the time it missed, tick by tick',
+        'All the pixel art is generated by code'],
+      ['Cada aldeano pesa necesidades, personalidad, habilidades y vínculos para elegir qué hacer',
+        'Reproducible desde una semilla: al reiniciar repite, tick por tick, el tiempo que se perdió',
+        'Todo el pixel art está generado por código']
+    ),
+    links: []
+  },
+  {
+    id: 'smarthome',
+    featured: true,
+    dir: 'smarthome',
+    title: 'SmartHome',
+    tag: L('AI · Voice · Home automation', 'IA · Voz · Domótica'),
+    stack: ['Python', 'FastAPI', 'WebSocket', 'Claude Code', 'Whisper', 'Piper', 'Android'],
+    private: true,
+    summary: L(
+      'Bimo, a voice assistant for my apartment. You talk to it in the living room and it answers out loud, while its mascot lives on a touch tablet that shows what you ask for.',
+      'Bimo, un asistente de voz para mi departamento. Le hablás en el living y contesta en voz alta, mientras su mascota vive en una tablet táctil que muestra lo que le pidas.'
+    ),
+    features: L(
+      ['Wake word, speech to text and text to speech run on my own server',
+        'Quick orders, like the TV, are answered at once; the rest goes to a language model',
+        'An old Android tablet revived as the living room terminal, with its own app'],
+      ['Palabra de activación, voz a texto y texto a voz corren en mi propio servidor',
+        'Las órdenes rápidas, como la tele, se resuelven al instante; el resto va a un modelo de lenguaje',
+        'Una tablet Android vieja recuperada como terminal del living, con una app propia']
+    ),
+    links: []
+  },
+  {
+    id: 'agropampa',
+    featured: true,
+    dir: 'agropampa',
+    title: 'Agropampa',
+    tag: L('Web · Video · Client work', 'Web · Video · Cliente'),
+    stack: ['JavaScript', 'HTML', 'CSS', 'Node.js', 'Cloudflare R2'],
+    summary: L(
+      'Website and video catalogue for a cattle auction: countdown, lots with filters and data sheets, sale conditions and contact by WhatsApp.',
+      'Web y catálogo en video de un remate ganadero: cuenta regresiva, lotes con filtros y fichas, condiciones de venta y contacto por WhatsApp.'
+    ),
+    features: L(
+      ['Static site with no build step: all the content lives in one JSON file',
+        'A script takes each video from Drive, compresses it and publishes it on Cloudflare R2',
+        'Falls back to the original video if the copy is not ready yet'],
+      ['Sitio estático sin build: todo el contenido está en un solo archivo JSON',
+        'Un script toma cada video de Drive, lo comprime y lo publica en Cloudflare R2',
+        'Si la copia todavía no está lista, usa el video original']
+    ),
+    links: [{ kind: 'live', url: 'https://agropampa-sa.com' }]
+  },
+  {
     id: 'motibot',
+    featured: true,
     dir: 'motibot',
     title: 'MotiBot',
-    tag: L('Bot · Local AI', 'Bot · IA local'),
+    tag: L('AI · Bot', 'IA · Bot'),
     stack: ['Node.js', 'SQLite', 'WebSocket', 'Ollama', 'PM2'],
     summary: L(
       'A WhatsApp bot that sends motivational quotes to groups. Each group picks language, time and frequency, and can build its own quote collection. Community members can plug their own local LLM (Ollama) into the bot with an open-source agent, so the AI runs on their PC and not on my server.',
@@ -160,21 +240,8 @@ export const projects = [
     links: []
   },
   {
-    id: 'agroscanner',
-    dir: 'agroscanner',
-    title: 'AgroScanner',
-    tag: L('Private · Web + Mobile', 'Privado · Web + Mobile'),
-    stack: ['React', 'React Native', 'FastAPI', 'PostgreSQL'],
-    private: true,
-    summary: L(
-      'Livestock and farm management platform, organized by field: web app, mobile app and API. In active development; details on request.',
-      'Plataforma de gestión ganadera y agrícola organizada por campo: web, app móvil y API. En desarrollo activo; más detalles a pedido.'
-    ),
-    features: L([], []),
-    links: []
-  },
-  {
     id: 'lootmarket',
+    featured: true,
     dir: 'lootmarket',
     title: 'LootMarket',
     tag: L('E-commerce · Security', 'E-commerce · Seguridad'),
@@ -206,22 +273,6 @@ export const projects = [
     features: L(
       ['Custom-trained F5-TTS voice model', 'Fully offline LLM assistant (llama3.2:3b)', 'Real-time voice and text replies'],
       ['Modelo de voz F5-TTS entrenado a medida', 'Asistente LLM totalmente offline (llama3.2:3b)', 'Respuestas de voz y texto en tiempo real']
-    ),
-    links: []
-  },
-  {
-    id: 'letitride',
-    dir: 'letitride',
-    title: 'LetItRide',
-    tag: L('Bot · Game', 'Bot · Juego'),
-    stack: ['Node.js', 'WhatsApp', 'Linux'],
-    summary: L(
-      'WhatsApp casino bot built around a live European roulette, with weekly credits and games that start on a schedule.',
-      'Bot de casino de WhatsApp centrado en una ruleta europea en vivo, con créditos semanales y partidas que arrancan por horario.'
-    ),
-    features: L(
-      ['Multiple bet types with real payout odds', 'Scheduled automatic rounds', 'Web admin panel'],
-      ['Múltiples tipos de apuesta con pagos reales', 'Rondas automáticas programadas', 'Panel de administración web']
     ),
     links: []
   },
@@ -262,19 +313,6 @@ export const projects = [
     links: [{ kind: 'live', url: 'https://amankay-2eb11.web.app/' }]
   },
   {
-    id: 'leaguedt',
-    dir: 'leaguedt',
-    title: 'LeagueDT',
-    tag: L('Desktop · Data', 'Escritorio · Datos'),
-    stack: ['Electron', 'React', 'TypeScript'],
-    summary: L(
-      'Desktop app that turns League of Legends match statistics into macro and micro decisions.',
-      'App de escritorio que convierte estadísticas de partidas de League of Legends en decisiones macro y micro.'
-    ),
-    features: L([], []),
-    links: []
-  },
-  {
     id: 'wantit',
     dir: 'wantit',
     title: 'Wantit',
@@ -305,6 +343,7 @@ export const projects = [
   },
   {
     id: 'martina',
+    featured: true,
     dir: 'martusorasio',
     title: 'martusorasio.com',
     tag: L('Web · CMS', 'Web · CMS'),
@@ -326,20 +365,8 @@ export const projects = [
     links: [{ kind: 'live', url: 'https://martusorasio.com' }]
   },
   {
-    id: 'automatch',
-    dir: 'automatch-accept',
-    title: 'AutoMatch Accept',
-    tag: L('Tool · Open source', 'Herramienta · Open source'),
-    stack: ['Python', 'Computer vision'],
-    summary: L(
-      'Open-source tool that watches the screen and accepts the League of Legends match pop for you, so you can leave the queue running and go make coffee.',
-      'Herramienta open source que mira la pantalla y acepta la partida de League of Legends por vos, así dejás la cola corriendo y vas a hacerte un café.'
-    ),
-    features: L([], []),
-    links: [{ kind: 'repo', url: 'https://github.com/facusora01/AutoMatch_Accept' }]
-  },
-  {
     id: 'stackstorage',
+    free: true,
     dir: 'stackstorage',
     title: 'StackStorage',
     tag: L('Minecraft mod', 'Mod de Minecraft'),
@@ -356,6 +383,7 @@ export const projects = [
   },
   {
     id: 'moblevel',
+    free: true,
     dir: 'moblevel',
     title: 'MobLevel',
     tag: L('Minecraft mod', 'Mod de Minecraft'),
@@ -369,6 +397,7 @@ export const projects = [
   },
   {
     id: 'babyneeds',
+    free: true,
     dir: 'babyneeds',
     title: 'BabyNeeds',
     tag: L('Minecraft mod', 'Mod de Minecraft'),
@@ -378,10 +407,11 @@ export const projects = [
       'Reemplaza la regla vanilla de “la cría crece por tiempo” con una cadena real: el pasto alimenta a la madre, la madre a la cría, y el potrero se degrada si hay animales de más.'
     ),
     features: L([], []),
-    links: []
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/BabyNeeds' }]
   },
   {
     id: 'readingmarathon',
+    free: true,
     dir: 'reading-marathon',
     title: 'Reading Marathon',
     tag: L('Project Zomboid mod', 'Mod de Project Zomboid'),
@@ -391,6 +421,65 @@ export const projects = [
       'Agrega la acción “maratón de lectura”: sentado en un sillón, el personaje lee primero los libros de skill y después las recetas, come snacks solo y se toma un respiro con una revista si se aburre.'
     ),
     features: L([], []),
+    links: []
+  },
+  {
+    id: 'vhshighlighter',
+    free: true,
+    dir: 'vhs-highlighter',
+    title: 'VHS Highlighter',
+    tag: L('Project Zomboid mod', 'Mod de Project Zomboid'),
+    stack: ['Lua', 'Build 42', 'Python'],
+    summary: L(
+      'Draws a coloured bar next to every VHS tape that teaches a skill. The colour comes from the tape’s own XP codes, so tapes added by updates or other mods work without a list.',
+      'Dibuja una barra de color al lado de cada VHS que enseña una habilidad. El color sale de los códigos de XP de la propia cinta, así que las que agregan las actualizaciones u otros mods andan sin una lista.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/VHSHighlighter' }]
+  },
+  {
+    id: 'leaguedt',
+    free: true,
+    dir: 'leaguedt',
+    title: 'LeagueDT',
+    tag: L('Desktop · Data', 'Escritorio · Datos'),
+    stack: ['Electron', 'React', 'TypeScript'],
+    summary: L(
+      'Desktop app that turns League of Legends match statistics into macro and micro decisions.',
+      'App de escritorio que convierte estadísticas de partidas de League of Legends en decisiones macro y micro.'
+    ),
+    features: L([], []),
+    links: []
+  },
+  {
+    id: 'automatch',
+    free: true,
+    dir: 'automatch-accept',
+    title: 'AutoMatch Accept',
+    tag: L('Tool · Open source', 'Herramienta · Open source'),
+    stack: ['Python', 'Computer vision'],
+    summary: L(
+      'Open-source tool that watches the screen and accepts the League of Legends match pop for you, so you can leave the queue running and go make coffee.',
+      'Herramienta open source que mira la pantalla y acepta la partida de League of Legends por vos, así dejás la cola corriendo y vas a hacerte un café.'
+    ),
+    features: L([], []),
+    links: [{ kind: 'repo', url: 'https://github.com/facusora01/AutoMatch_Accept' }]
+  },
+  {
+    id: 'letitride',
+    free: true,
+    dir: 'letitride',
+    title: 'LetItRide',
+    tag: L('Bot · Game', 'Bot · Juego'),
+    stack: ['Node.js', 'WhatsApp', 'Linux'],
+    summary: L(
+      'WhatsApp casino bot built around a live European roulette, with weekly credits and games that start on a schedule.',
+      'Bot de casino de WhatsApp centrado en una ruleta europea en vivo, con créditos semanales y partidas que arrancan por horario.'
+    ),
+    features: L(
+      ['Multiple bet types with real payout odds', 'Scheduled automatic rounds', 'Web admin panel'],
+      ['Múltiples tipos de apuesta con pagos reales', 'Rondas automáticas programadas', 'Panel de administración web']
+    ),
     links: []
   }
 ];
@@ -484,13 +573,13 @@ export const hotspots = {
   nightstand: { label: L('Nightstand', 'Mesa de luz') },
   monitor:  { zone: 'desk', label: L('Terminal', 'Terminal') },
   monitor2: { zone: 'desk', label: L('Computer', 'Computadora') },
-  tv:       { zone: 'desk', label: L('Farmacéutica', 'Farmacéutica') },
+  tv:       { zone: 'desk', label: L('modreel', 'modreel') },
   phone:    { zone: 'desk', label: L('Contact', 'Contacto') },
   ps5:      { zone: 'desk', label: L('Games', 'Juegos') },
   creeper:  { zone: 'desk', label: L('Mods', 'Mods') },
   printer:  { zone: 'table', label: L('Print queue', 'Cola de impresión') },
   wallet:   { zone: 'table', label: L('Wallet', 'Billetera') },
-  cow:      { zone: 'table', label: L('AgroScanner', 'AgroScanner') },
+  cow:      { zone: 'table', label: L('Agropampa', 'Agropampa') },
   backpack: { label: L('Backpack', 'Mochila') },
   server:   { label: L('The server', 'El servidor') },
   sticker:  { zone: 'nightstand', label: L('Appointa', 'Appointa') },
@@ -547,9 +636,8 @@ export const motibotPhrases = [
 // Text drawn inside the 3D scene (screens, cards, the notebook).
 export const screenText = {
   en: {
-    tvTitle: 'On-duty pharmacies', tvCount: 'on duty', tvNearest: 'Nearest on duty',
-    aboutSystem: 'About this system', liveScreen: 'Back to the live screen', back: 'Back',
-    private: 'Private project', visit: 'Visit site ↗', repo: 'Source ↗',
+    aboutFilm: 'Filmed with modreel', film: 'Back to the film', back: 'Back',
+    private: 'Private project', soon: 'Coming soon', visit: 'Visit site ↗', repo: 'Source ↗',
     games: 'Games', mods: 'Mods', queue: 'PRINT QUEUE',
     serverHint: 'click a process to see what it is',
     contactLead: 'Open to internships, freelance work and interesting problems.',
@@ -564,9 +652,8 @@ export const screenText = {
     cheat: ['CHEAT SHEET', ['ls', 'list'], ['cd <project>', 'go in'], ['cat README.md', 'read it'], ['cd ..', 'go back'], ['Tab', 'autocomplete'], ['help', 'every command']]
   },
   es: {
-    tvTitle: 'Farmacias de turno', tvCount: 'de turno', tvNearest: 'La más cercana de turno',
-    aboutSystem: 'Sobre este sistema', liveScreen: 'Volver a la pantalla en vivo', back: 'Volver',
-    private: 'Proyecto privado', visit: 'Ver sitio ↗', repo: 'Código ↗',
+    aboutFilm: 'Filmado con modreel', film: 'Volver al corto', back: 'Volver',
+    private: 'Proyecto privado', soon: 'Próximamente', visit: 'Ver sitio ↗', repo: 'Código ↗',
     games: 'Juegos', mods: 'Mods', queue: 'COLA DE IMPRESIÓN',
     serverHint: 'hacé click en un proceso para ver qué es',
     contactLead: 'Abierto a pasantías, trabajos freelance y problemas interesantes.',
@@ -581,13 +668,3 @@ export const screenText = {
     cheat: ['MACHETE', ['ls', 'listar'], ['cd <proyecto>', 'entrar'], ['cat README.md', 'leerlo'], ['cd ..', 'volver'], ['Tab', 'autocompletar'], ['help', 'todos los comandos']]
   }
 };
-
-// Made-up pharmacies for the TV demo; the real screen shows the city's real list.
-export const pharmacies = [
-  ['Central', 'Av. Rivadavia 2140', '0.3 km'],
-  ['Del Pueblo', 'Belgrano 455', '0.8 km'],
-  ['San Martín', 'San Martín 1020', '1.2 km'],
-  ['Moreno', 'Moreno 731', '1.7 km'],
-  ['Sol', 'Mitre 88', '2.1 km'],
-  ['Norte', 'Av. Libertador 3300', '2.9 km']
-];
