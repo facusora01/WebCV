@@ -3,7 +3,7 @@ import auto from './auto.js';
 
 export const ui = {
   en: {
-    tagline: 'Computer Engineering student · UBA',
+    tagline: 'Software Engineering student · UBA',
     knock: 'Click the handle to come in',
     knockTouch: 'Tap the handle to come in',
     hint: 'Drag to look around · click around to explore',
@@ -100,7 +100,7 @@ export const ui = {
 
 export const about = {
   en: [
-    'I’m Facundo, a Computer Engineering student at UBA. I like software that keeps working when nobody is watching: bots that send messages on time, screens that update themselves, servers that recover alone.',
+    'I’m Facundo, a Software Engineering student at UBA. I like software that keeps working when nobody is watching: bots that send messages on time, screens that update themselves, servers that recover alone.',
     'Most of what I build ends up in production on a small Linux server I run myself, behind nginx and PM2. In between I train local AI models, write game mods and print things in 3D, with two dogs asleep at my feet.'
   ],
   es: [
@@ -590,7 +590,7 @@ export const cards = [
 ];
 
 export const education = {
-  title: L('Computer Engineering · in progress', 'Ingeniería en Informática · en curso'),
+  title: L('Software Engineering · in progress', 'Ingeniería en Informática · en curso'),
   place: L('Universidad de Buenos Aires (UBA) · Faculty of Engineering', 'Universidad de Buenos Aires (UBA) · Facultad de Ingeniería'),
   date: L('2021 — present', '2021 — actualidad')
 };
