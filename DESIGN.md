@@ -73,6 +73,8 @@ made up: no real document numbers, no real bank or government branding.
   it leaves. Private projects, and anything that deserves a better text, go by hand in `content.js`,
   which wins over the automatic entry. Never commit a filled `src/auto.js`.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
+- A sticky note under the Classic CV button points it out to first-time visitors, at the door and for
+  8 seconds in the room. It never blocks the camera, and once seen it does not come back.
 - Going into the classic CV you look down at the floor: the room slides up, the parquet comes from
   below and the sheets drop onto it. Going out, the floor sinks in one piece
   with its sheets on it, and the room comes back down.

@@ -73,7 +73,20 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
     }
     for (const m of moves) m.onfinish = landed;
   }
+  // A note under the classic CV's button, for whoever would rather read than explore. It
+  // blocks nothing, goes away on its own, and never comes back for someone who has seen it.
+  const tip = $('#cv-tip');
+  let tipSeen = false;
+  try { tipSeen = !!localStorage.getItem('cvTip'); } catch {}
+  function endTip() {
+    tip.classList.remove('on');
+    tipSeen = true;
+    try { localStorage.setItem('cvTip', '1'); } catch {}
+  }
+  tip.addEventListener('click', openCV);
+
   function openCV() {
+    endTip();
     if (cv.hidden) {
       cv.hidden = false; // shown first: the carousel measures itself
       renderCV();
@@ -205,9 +218,11 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
       // the hint line shows at the door and for 4 s once you are in the room; then it is gone
       if (m === 'room' && !hintShown) {
         hintShown = true;
+        setTimeout(endTip, 8000);
         document.body.classList.remove('hint-off');
         setTimeout(() => document.body.classList.add('hint-off'), 4000);
       } else if (m !== 'door' && m !== 'room') document.body.classList.add('hint-off');
+      if (!['door', 'entering', 'room'].includes(m)) endTip(); // already exploring
       if (m !== 'terminal') termInput.blur();
     },
     buildMarkers(ids) {
@@ -241,6 +256,7 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
     },
     loaded() {
       document.body.classList.add('loaded');
+      if (!tipSeen) tip.classList.add('on');
       // the classic CV's fonts, ahead of time: arriving late they would deal its sheets again mid-move
       for (const f of ["16px 'Shantell Sans'", "600 16px 'Shantell Sans'", "700 16px 'Shantell Sans'", "16px 'Mansalva'"]) document.fonts.load(f);
     },
