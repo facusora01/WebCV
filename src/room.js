@@ -401,18 +401,9 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
   lay([[-0.265, 0.84, 0.04], [-0.28, 0.93, 0.12], [-0.2, 0.95, 0.19], [-0.17, 1.025, 0.195]], 0.0045,
     M('#ffffff', { transparent: true, opacity: 0.45, roughness: 0.3 }));
 
-  // blue 3D-printed cow: Agropampa, with its ear tag
-  {
-    const g = group(table, [0.2, 0.77, 0.12], 'cow', 2.2);
-    const blue = M(C.blue, { roughness: 0.5 });
-    box(g, [0.1, 0.05, 0.05], [0, 0.06, 0], blue);
-    box(g, [0.04, 0.04, 0.035], [0.065, 0.075, 0], blue);
-    for (const x of [-0.035, 0.035]) for (const z of [-0.017, 0.017]) box(g, [0.014, 0.035, 0.014], [x, 0.018, z], blue);
-    for (const z of [-0.015, 0.015]) box(g, [0.006, 0.012, 0.006], [0.07, 0.1, z], blue);
-    const tag = box(g, [0.004, 0.016, 0.014], [0.07, 0.085, 0.026], '#f2c230');
-    tag.userData.keep = true; // the inspect view flies from it
-    hotspots.cow = { kind: 'inspect', group: g, anchor: [0, 0.16, 0], from: tag, aspect: 0.8, pages: [page(400, 500, earTag), page(400, 500, earTagBack)] };
-  }
+  // block cow, facing whoever walks up to the table: Agropampa, with its ear tag
+  hotspots.cow = buildCow(group(table, [0.2, 0.77, 0.12], 'cow', -0.5));
+  Object.assign(hotspots.cow, { aspect: 0.8, pages: [page(400, 500, earTag), page(400, 500, earTagBack)] });
 
   // yellow backpack on the floor at the end of the table: the notebook inside holds the experience
   {
@@ -729,6 +720,55 @@ export function buildRoom(scene, { lowPower = false, terminal, getLang, avatarUr
 // ---------- static geometry merge: hundreds of boxes → one draw call per material ----------
 // inside = true merges within a (dynamic) hotspot group, in that group's own space;
 // screens and anything flagged dynamic keep their own mesh.
+// ---------- the Agropampa cow: Minecraft's proportions, its coat painted here pixel by pixel ----------
+// Sizes in pixels, 24 to the cow's height. The coat is a function of where each pixel is on
+// the cow, so the patches wrap around its edges; all the faces share one texture.
+const COW_FACE = ['bbbwwbbb', 'bbwwwwbb', 'bbbwwbbb', 'kebwwbek', 'bbbwwbbb', 'bmmmmmmb', 'mnmmmmnm', 'mmmmmmmm'];
+const COW_INK = { b: [70, 52, 38], w: [222, 217, 208], k: [16, 14, 18], e: [240, 238, 232], m: [205, 170, 156], n: [92, 62, 58], h: [58, 54, 56], g: [168, 160, 148], u: [226, 160, 158] };
+const COW_PATCHES = [[-6, 21, 5, 4.6], [2, 23, -4, 4.2], [-1, 15, 6, 3.4], [-8, 17, -5, 4], [6, 14, -6, 3.2], [5, 20, 6, 2.6], [-3, 12, 0, 4.5]]; // x, y, z, radius
+function buildCow(g) {
+  const PX = 0.0054, ATLAS = 128;
+  const at = { x: 0, y: 0, row: 0 }, jobs = [];
+  const patched = (x, y, z) => (COW_PATCHES.some(([a, b, c, r]) => Math.hypot(x - a, y - b, z - c) < r) ? 'w' : 'b');
+  const parts = [
+    [[18, 10, 12], [0, 17, 0], patched],
+    [[6, 8, 8], [11, 20, 0], (x, y, z) => (x > 13.9 ? COW_FACE[Math.floor(24 - y)][Math.floor(z + 4)] : y < 17 && x > 11 ? 'm' : y > 23.9 && Math.abs(z) < 1 ? 'w' : 'b')],
+    ...[-5, 5].map((z) => [[1, 3, 1], [11, 24.5, z * 0.9], () => 'g']),
+    ...[[-7, -4], [-7, 4], [6, -4], [6, 4]].map(([x, z]) => [[4, 12, 4], [x, 6, z], (a, y) => (y < 2 ? 'h' : y < 5 ? 'w' : 'b')]),
+    [[6, 1, 4], [-4, 11.5, 0], () => 'u']
+  ];
+  for (const [size, pos, ink] of parts) {
+    const geo = new THREE.BoxGeometry(...size).translate(...pos), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let f = 0; f < 24; f += 4) { // a face's corners: top left, top right, bottom left, bottom right
+      const [a, b, c] = [f, f + 1, f + 2].map((i) => new THREE.Vector3().fromBufferAttribute(p, i));
+      const right = b.sub(a), down = c.sub(a), w = right.length(), h = down.length();
+      if (at.x + w > ATLAS) { at.x = 0; at.y += at.row; at.row = 0; }
+      jobs.push({ a, right, down, w, h, ink, x: at.x, y: at.y });
+      [[0, 0], [w, 0], [0, h], [w, h]].forEach(([u, v], i) => uv.setXY(f + i, (at.x + u) / ATLAS, 1 - (at.y + v) / ATLAS));
+      at.x += w; at.row = Math.max(at.row, h);
+    }
+    geo.scale(PX, PX, PX);
+    jobs.at(-1).geo = geo;
+  }
+  const coat = canvasTex(ATLAS, ATLAS, (ctx) => {
+    ctx.fillStyle = '#463426'; ctx.fillRect(0, 0, ATLAS, ATLAS);
+    const q = new THREE.Vector3();
+    for (const { a, right, down, w, h, ink, x, y } of jobs) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
+      q.copy(a).addScaledVector(right, (i + 0.5) / w).addScaledVector(down, (j + 0.5) / h);
+      const n = Math.sin((x + i) * 127.1 + (y + j) * 311.7) * 43758.5, shade = 0.88 + 0.24 * (n - Math.floor(n)); // each pixel a little lighter or darker
+      ctx.fillStyle = `rgb(${COW_INK[ink(q.x, q.y, q.z)].map((v) => Math.min(255, Math.round(v * shade)))})`;
+      ctx.fillRect(x + i, y + j, 1, 1);
+    }
+  });
+  coat.tex.magFilter = THREE.NearestFilter;
+  const mat = paperMat(coat.tex);
+  for (const { geo } of jobs) if (geo) put(g, geo, mat, [0, 0, 0]);
+  // a yellow tag on each ear, so one shows from either side; the inspect view flies from the near one
+  const [tag] = [1, -1].map((side) => box(g, [0.013, 0.016, 0.003], [10.5 * PX, 20.5 * PX, side * 4.4 * PX], '#f2c230'));
+  tag.userData.keep = true;
+  return { kind: 'inspect', group: g, anchor: [0, 0.17, 0], from: tag, sound: 'moo' };
+}
+
 function mergeStatic(root, inside = false) {
   root.updateMatrixWorld(true);
   const toLocal = inside ? root.matrixWorld.clone().invert() : new THREE.Matrix4();
