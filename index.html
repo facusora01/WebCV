@@ -13,8 +13,8 @@
     <meta property="og:url" content="https://facundosorasio.com/">
     <meta property="og:title" content="Facundo Sorasio | Software Developer">
     <meta property="og:description" content="Walk into my room: projects, experience and contact in an interactive 3D space.">
-    <meta property="og:image" content="https://facundosorasio.com/images/og-room.jpg?v=4">
-    <meta property="og:image:secure_url" content="https://facundosorasio.com/images/og-room.jpg?v=4">
+    <meta property="og:image" content="https://facundosorasio.com/images/og-room.jpg?v=5">
+    <meta property="og:image:secure_url" content="https://facundosorasio.com/images/og-room.jpg?v=5">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -73,8 +73,15 @@
     <p id="hint" class="hint"></p>
 
     <div id="cv" class="cv" hidden>
-        <div class="cv-inner">
+        <div class="cv-bar">
             <button id="cv-close" class="pill" data-t="room">Back to the room</button>
+            <div class="pill lang-switch" role="group" aria-label="Language / Idioma">
+                <button data-lang="es" aria-pressed="false">ES</button>
+                <button data-lang="en" aria-pressed="false">EN</button>
+            </div>
+            <button id="cv-print" class="pill pill-solid" data-t="print">Print / PDF</button>
+        </div>
+        <div class="cv-inner">
             <p id="cv-note" class="cv-note"></p>
             <div id="cv-body"></div>
         </div>

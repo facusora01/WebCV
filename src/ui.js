@@ -1,9 +1,9 @@
 // The HTML layer on top of the room: markers, the hint line, the top bar and the
 // classic CV. Everything else is shown inside the room itself.
-import { ui as STR, about, projects, experience, cards, education, contact, hotspots } from './content.js';
+import { ui as STR, hotspots } from './content.js';
+import { cvHtml, wireCarousel, esc } from './cv.js';
 
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 function storedLang() {
@@ -28,35 +28,14 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   const s = () => STR[lang];
   const tr = (o) => (typeof o === 'string' ? o : o[lang]);
 
-  // ---------- classic CV (the accessible, no-3D version of everything) ----------
-  const chips = (items) => `<div class="chips">${items.map((i) => `<span>${esc(i)}</span>`).join('')}</div>`;
-  const linkHtml = (l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.kind === 'repo' ? s().repo : s().live}</a>`;
-  const projectDetail = (p) => `
-    <p class="eyebrow">${esc(tr(p.tag))}</p>
-    <h2>${esc(p.title)}</h2>
-    ${p.private ? `<p class="private">🔒 ${s().private}</p>` : ''}
-    <p>${esc(tr(p.summary))}</p>
-    ${chips(p.stack)}
-    ${tr(p.features).length ? `<h3>${s().features}</h3><ul class="ticks">${tr(p.features).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-    ${p.links.length ? `<div class="links">${p.links.map(linkHtml).join('')}</div>` : ''}`;
+  // ---------- classic CV (see cv.js) ----------
   function renderCV() {
-    $('#cv-body').innerHTML = `
-      <header class="cv-head"><h1>Facundo Sorasio</h1><p>${s().tagline}</p></header>
-      <section><h2>${s().sections.about}</h2>${tr(about).map((p) => `<p>${esc(p)}</p>`).join('')}</section>
-      <section><h2>${s().sections.experience}</h2>
-        <ol class="timeline">${experience.map((e) => `
-          <li><span class="date">${esc(e.date)}</span><strong>${esc(tr(e.title))}</strong>
-          <ul>${tr(e.points).map((p) => `<li>${esc(p)}</li>`).join('')}</ul></li>`).join('')}</ol>
-        <h2>${s().sections.education}</h2>
-        <p><strong>${esc(tr(education.title))}</strong><br>${esc(tr(education.place))}<br><span class="date">${esc(tr(education.date))}</span></p></section>
-      <section><h2>${s().sections.projects}</h2>${projects.map((p) => `<article class="cv-project">${projectDetail(p)}</article>`).join('')}</section>
-      <section><h2>${s().sections.skills}</h2>${cards.map((c) => `<h3>${esc(c.name)}</h3>${chips(c.items)}`).join('')}</section>
-      <section><h2>${s().sections.contact}</h2><p>${s().contactLead}</p>
-        <ul class="contact">${contact.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener"><span>${c.label}</span>${esc(c.value)}</a></li>`).join('')}</ul></section>`;
+    $('#cv-body').innerHTML = cvHtml(lang, import.meta.env.BASE_URL);
+    if (!cv.hidden) wireCarousel(cv);
   }
   function openCV() {
+    cv.hidden = false; // shown first: the carousel measures itself
     renderCV();
-    cv.hidden = false;
     document.body.classList.add('cv-open');
     $('#cv-close').focus({ preventScroll: true });
   }
@@ -66,6 +45,7 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
   }
   $('#btn-cv').addEventListener('click', () => (cv.hidden ? openCV() : closeCV()));
   $('#cv-close').addEventListener('click', closeCV);
+  $('#cv-print').addEventListener('click', () => print());
 
   // ---------- terminal input ----------
   // The line being typed lives in the text field, so phone keyboards (with their
@@ -114,7 +94,7 @@ export function createUI({ audio, onFocus, onLang, onTermKey, onTermInput, termL
     if (!cv.hidden) renderCV();
     onLang(lang);
   }
-  document.querySelector('.lang-switch').addEventListener('click', (e) => {
+  for (const sw of document.querySelectorAll('.lang-switch')) sw.addEventListener('click', (e) => {
     const next = e.target.closest('[data-lang]')?.dataset.lang;
     if (!next || next === lang) return;
     lang = next;

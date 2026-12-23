@@ -3,7 +3,7 @@
 // app registers while it draws. Pages are flat textures for the "inspect" view
 // (cards, the name tag, the ear tag, the notebook).
 import * as THREE from 'three';
-import { projects, about, experience, education, cards, contact, pharmacies, screenText } from './content.js';
+import { projects, about, experience, education, cards, contact, screenText } from './content.js';
 
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
 const SERIF = '"Fraunces", Georgia, serif';
@@ -41,10 +41,10 @@ export function wrap(ctx, text, x, y, maxW, lh, maxLines = 99) {
   return y;
 }
 // draws img into the box like CSS object-fit: cover (cropped, never stretched)
-export function drawCover(ctx, img, x, y, w, h) {
-  const s = Math.max(w / img.width, h / img.height);
+export function drawCover(ctx, img, x, y, w, h, iw = img.width, ih = img.height) {
+  const s = Math.max(w / iw, h / ih);
   const sw = w / s, sh = h / s;
-  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
 function chips(ctx, items, x, y, maxW, { font = `18px ${MONO}`, fg = '#8fd6b8', bg = 'rgba(143,214,184,0.12)', h = 30 } = {}) {
@@ -97,57 +97,39 @@ export function makeScreen(w, h, app, getLang, dpr = 2) {
 
 const openUrl = (url) => window.open(url, '_blank', 'noopener');
 
-// ---------- the TV: Farmacéutica's live screen, a console menu, a Minecraft menu ----------
-export function tvApp() {
-  const app = { mode: 'turnero', info: false, sel: 0, focused: false };
+// ---------- the TV: a short film made with modreel, a console menu, a Minecraft menu ----------
+// The film only plays (muted) while you are in front of it; from afar the TV holds its poster.
+export function tvApp({ still = false } = {}) {
+  const app = { mode: 'film', info: false, sel: 0, focused: false, poster: new Image(), video: null };
+  app.poster.src = `${import.meta.env.BASE_URL}videos/last-lamp.jpg`;
   app.setMode = (m) => { app.mode = m; app.info = false; app.sel = 0; };
+  // called every frame: starts and stops the film; true while it is running
+  app.play = () => {
+    const on = app.focused && app.mode === 'film' && !app.info && !still;
+    if (on && !app.video) {
+      app.video = Object.assign(document.createElement('video'), { src: `${import.meta.env.BASE_URL}videos/last-lamp.mp4`, muted: true, loop: true, playsInline: true });
+    }
+    if (app.video && on === app.video.paused) { if (on) app.video.play().catch(() => {}); else app.video.pause(); }
+    return on;
+  };
   app.draw = (u) => {
-    if (app.mode === 'console') return drawConsole(u, app, ['leaguedt', 'automatch', 'lootmarket', 'readingmarathon']);
+    if (app.mode === 'console') return drawConsole(u, app, ['leaguedt', 'automatch', 'lootmarket', 'readingmarathon', 'vhshighlighter']);
     if (app.mode === 'mods') return drawMods(u, app, ['stackstorage', 'moblevel', 'babyneeds']);
-    if (app.info) return drawProjectSheet(u, P('farmaceutica'), { bg: '#0f1a17', accent: '#2ecc8c', back: () => { app.info = false; }, backLabel: u.T.liveScreen });
-    drawTurnero(u);
+    if (app.info) return drawProjectSheet(u, P('modreel'), { bg: '#17130c', accent: '#ffcf5a', back: () => { app.info = false; }, backLabel: u.T.film });
+    const { ctx, w, h, T } = u;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    const v = app.video;
+    if (v?.readyState >= 2) drawCover(ctx, v, 0, 0, w, h, v.videoWidth, v.videoHeight);
+    else if (app.poster.naturalWidth) drawCover(ctx, app.poster, 0, 0, w, h);
     if (app.focused) {
-      const { ctx, w, h, T } = u;
       ctx.font = `bold 22px ${SANS}`;
-      const label = `ⓘ  ${T.aboutSystem}`, bw = ctx.measureText(label).width + 40;
-      ctx.fillStyle = '#1f8a63'; ctx.beginPath(); ctx.roundRect(w - bw - 24, h - 66, bw, 46, 23); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.fillText(label, w - bw - 4, h - 36);
-      u.btn(w - bw - 24, h - 66, bw, 46, () => { app.info = true; });
+      const label = `ⓘ  ${T.aboutFilm}`, bw = ctx.measureText(label).width + 40;
+      ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.roundRect(w - bw - 24, h - 62, bw, 46, 23); ctx.fill();
+      ctx.fillStyle = '#17130c'; ctx.fillText(label, w - bw - 4, h - 32);
+      u.btn(w - bw - 24, h - 62, bw, 46, () => { app.info = true; });
     }
   };
   return app;
-}
-
-function drawTurnero({ ctx, w, h, t, T }) {
-  ctx.fillStyle = '#0f1a17'; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#1f8a63'; ctx.fillRect(0, 0, w, 74);
-  ctx.fillStyle = '#fff'; ctx.font = `bold 36px ${MONO}`; ctx.fillText(T.tvTitle, 28, 50);
-  ctx.font = `22px ${MONO}`; ctx.textAlign = 'right';
-  ctx.fillText(`${pharmacies.length} ${T.tvCount}`, w - 28, 48); ctx.textAlign = 'left';
-  const rowH = 96;
-  const row = (p, pos, y, highlight) => {
-    if (highlight) { ctx.fillStyle = 'rgba(46,204,140,0.14)'; ctx.fillRect(0, y, w, rowH); ctx.fillStyle = '#2ecc8c'; ctx.fillRect(0, y, 10, rowH); }
-    ctx.fillStyle = '#6f8f85'; ctx.font = `22px ${MONO}`; ctx.fillText(String(pos), 28, y + 40);
-    ctx.fillStyle = '#f2f5f3'; ctx.font = `bold 34px ${MONO}`; ctx.fillText(p[0], 74, y + 42);
-    ctx.fillStyle = '#2ecc8c'; ctx.textAlign = 'right'; ctx.fillText(p[2], w - 28, y + 42); ctx.textAlign = 'left';
-    ctx.fillStyle = '#9fb3ad'; ctx.font = `22px ${MONO}`; ctx.fillText(p[1], 74, y + 78);
-    ctx.fillStyle = '#25332f'; ctx.fillRect(0, y + rowH - 2, w, 2);
-  };
-  ctx.fillStyle = '#2ecc8c'; ctx.font = `20px ${MONO}`; ctx.fillText(T.tvNearest.toUpperCase(), 28, 104);
-  row(pharmacies[0], 1, 114, true);
-  const rest = pharmacies.slice(1);
-  const top = 114 + rowH + 16;
-  const DWELL = 5, SLIDE = 1.4, cycle = DWELL + SLIDE;
-  const step = Math.floor(t / cycle), k = (t % cycle) - DWELL;
-  const e = k > 0 ? 1 - (1 - k / SLIDE) ** 3 : 0;
-  const offset = ((step % rest.length) + e) * rowH;
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, top, w, h - top); ctx.clip();
-  for (let i = 0; i < rest.length * 2; i++) {
-    const y = top + i * rowH - offset;
-    if (y > -rowH && y < h) row(rest[i % rest.length], (i % rest.length) + 2, y, false);
-  }
-  ctx.restore();
 }
 
 // A full-screen project sheet, shared by the TV info page and the other screens.
@@ -177,7 +159,7 @@ function drawProjectSheet(u, p, { bg, accent, ink = '#f2f0ea', sub = '#b9b4c9', 
   y = chips(ctx, p.stack, x0, y, w - x0 * 2, { fg: accent }) + 22; // chips returns the row's bottom; text needs a baseline
   ctx.fillStyle = ink; ctx.font = `20px ${SANS}`;
   for (const f of p.features[L].slice(0, 3)) { if (y > h - 40) break; ctx.fillStyle = accent; ctx.fillText('›', x0, y); ctx.fillStyle = ink; y = wrap(ctx, f, x0 + 22, y, w - x0 * 2 - 22, 27, 2) + 4; }
-  if (p.private) { ctx.fillStyle = accent; ctx.font = `20px ${MONO}`; ctx.fillText(`🔒 ${T.private}`, x0, Math.min(y + 10, h - 30)); }
+  if (p.private || p.soon) { ctx.fillStyle = accent; ctx.font = `20px ${MONO}`; ctx.fillText(p.soon ? `⏳ ${T.soon}` : `🔒 ${T.private}`, x0, Math.min(y + 10, h - 30)); }
 }
 
 function drawConsole(u, app, ids) {
@@ -186,7 +168,7 @@ function drawConsole(u, app, ids) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#c9d6ff'; ctx.font = `20px ${SANS}`; ctx.fillText(T.games, 40, 44);
   ctx.textAlign = 'right'; ctx.fillText(baTime(), w - 40, 44); ctx.textAlign = 'left';
-  const colors = ['#2c6be0', '#e0532c', '#7a3ee0', '#2ca86b'];
+  const colors = ['#2c6be0', '#e0532c', '#7a3ee0', '#2ca86b', '#c2366f'];
   ids.forEach((id, i) => {
     const sel = i === app.sel, s = sel ? 132 : 104, x = 40 + i * 150, y = sel ? 66 : 80;
     ctx.fillStyle = colors[i]; ctx.beginPath(); ctx.roundRect(x, y, s, s, 14); ctx.fill();
@@ -343,7 +325,7 @@ export function browserApp() {
 // ---------- the old laptop: the server ----------
 export function serverApp() {
   const app = { sel: null, focused: false };
-  const ids = ['motibot', 'vikunja'];
+  const ids = ['motibot', 'vikunja', 'ailive', 'smarthome'];
   app.draw = (u) => {
     const { ctx, w, h, t, T } = u;
     if (app.sel != null) return drawProjectSheet(u, P(ids[app.sel]), { bg: '#0c0f14', accent: '#3ddc84', ink: '#e6efe9', sub: '#9aa9a2', back: () => { app.sel = null; } });
@@ -351,7 +333,7 @@ export function serverApp() {
     ctx.fillStyle = '#3ddc84'; ctx.font = `22px ${MONO}`; ctx.fillText('sora@sora-srv:~$ pm2 list', 30, 50);
     ctx.fillStyle = '#6b7a74'; ctx.font = `18px ${MONO}`;
     ctx.fillText('name                 status    uptime', 30, 96);
-    const rows = [['motibot', 0], ['vikunja-extra', 1], ['farmaceutica-api'], ['agroscanner-api'], ['amankay-server'], ['martina']];
+    const rows = [['motibot', 0], ['vikunja-extra', 1], ['ailive', 2], ['smarthome', 3], ['amankay-server'], ['martina']];
     rows.forEach(([n, idx], i) => {
       const y = 136 + i * 50;
       const clickable = idx != null;
@@ -502,17 +484,17 @@ export function earTag(ctx, w, h, L, T) {
   tagShape(ctx, w, h);
   ctx.fillStyle = '#1a1a1a'; ctx.textAlign = 'center';
   ctx.font = `bold 44px ${MONO}`; ctx.fillText('AR 0042', w / 2, 140);
-  ctx.font = `600 34px ${SANS}`; ctx.fillText('AgroScanner', w / 2, 200);
+  ctx.font = `600 34px ${SANS}`; ctx.fillText('Agropampa', w / 2, 200);
   ctx.textAlign = 'left';
 }
 export function earTagBack(ctx, w, h, L, T) {
-  const p = P('agroscanner');
+  const p = P('agropampa');
   tagShape(ctx, w, h);
-  ctx.fillStyle = '#1a1a1a'; ctx.font = `bold 24px ${SANS}`; ctx.fillText('AgroScanner', 34, 112);
+  ctx.fillStyle = '#1a1a1a'; ctx.font = `bold 24px ${SANS}`; ctx.fillText('Agropampa', 34, 112);
   ctx.font = `18px ${SANS}`;
   let y = wrap(ctx, p.summary[L], 34, 146, w - 68, 25, 7) + 6;
   ctx.font = `16px ${MONO}`; y = wrap(ctx, p.stack.join(' · '), 34, y, w - 68, 22, 2);
-  ctx.font = `bold 16px ${MONO}`; ctx.fillText(`🔒 ${T.private}`, 34, y + 12);
+  ctx.font = `bold 16px ${MONO}`; ctx.fillText(p.links[0].url.replace('https://', ''), 34, y + 12);
 }
 
 // the round gold tag on a dog's collar: name and job on the front, a note on the back
