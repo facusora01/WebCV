@@ -72,6 +72,9 @@ made up: no real document numbers, no real bank or government branding.
   does not appear. Topic `free-time` puts it under "Free time", `no-cv` hides it. If it goes private
   it leaves. Private projects, and anything that deserves a better text, go by hand in `content.js`,
   which wins over the automatic entry. Never commit a filled `src/auto.js`.
+- Search engines and AI assistants read what `tools/seo.js` writes on every build from `content.js`: the
+  CV inside `index.html`, plain pages at `/cv/` and `/cv/es/`, structured data, `llms.txt` and
+  `sitemap.xml`. Never edit those by hand; only `public/robots.txt` is a plain file.
 - The classic CV is the accessible path and the fallback when WebGL is missing.
 - A sticky note under the Classic CV button points it out to first-time visitors, at the door and for
   8 seconds in the room. It never blocks the camera, and once seen it does not come back.
