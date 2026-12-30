@@ -24,7 +24,7 @@ test('the structured data is valid JSON about Facundo', () => {
   for (const l of ['en', 'es']) {
     const { mainEntity } = JSON.parse(jsonLd(l, SITE).replace(/<\/?script[^>]*>/g, ''));
     assert.equal(mainEntity.name, 'Facundo Sorasio');
-    assert.deepEqual(mainEntity.sameAs, ['https://github.com/facusora01']);
+    assert.deepEqual(mainEntity.sameAs, ['https://github.com/facusora01', 'https://www.linkedin.com/in/facundo-sorasio-7314962a9/']);
   }
 });
 

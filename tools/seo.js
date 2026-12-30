@@ -6,6 +6,8 @@ import { ui, about, projects, experience, cards, education, contact } from '../s
 import { cvHtml, esc } from '../src/cv.js';
 
 export const SITE = 'https://facundosorasio.com/';
+// Only for crawlers: the contact shown on the site is email and GitHub (see DESIGN.md).
+const LINKEDIN = 'https://www.linkedin.com/in/facundo-sorasio-7314962a9/';
 const PATHS = { en: 'cv/', es: 'cv/es/' };
 const TEXT = {
   en: {
@@ -37,7 +39,7 @@ export function jsonLd(lang, url) {
       url: SITE,
       image: `${SITE}images/cv-photo.jpg`,
       email: contact.find((c) => c.label === 'Email').url,
-      sameAs: contact.filter((c) => c.url.startsWith('https:')).map((c) => c.url),
+      sameAs: [...contact.filter((c) => c.url.startsWith('https:')).map((c) => c.url), LINKEDIN],
       address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
       affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad de Buenos Aires', url: 'https://www.uba.ar/' },
       knowsAbout: [...new Set(cards.flatMap((c) => c.items))]
@@ -118,6 +120,7 @@ ${ui.en.contactLead}
 - [CV en español](${SITE}${PATHS.es}): CV completo en HTML
 - [Interactive 3D room](${SITE}): the same CV as a room to explore
 ${contact.map((c) => `- [${c.label}](${c.url}): ${c.value}`).join('\n')}
+- [LinkedIn](${LINKEDIN})
 
 ## Skills
 
