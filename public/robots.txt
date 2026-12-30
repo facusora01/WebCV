@@ -1,0 +1,5 @@
+# Everyone is welcome, AI crawlers and assistants included.
+User-agent: *
+Allow: /
+
+Sitemap: https://facundosorasio.com/sitemap.xml
